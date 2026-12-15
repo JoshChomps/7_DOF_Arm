@@ -217,7 +217,7 @@ class TwinApp:
                 self.gizmo.position = T[:3, 3]
                 self.gizmo.wxyz = rot_to_wxyz(T[:3, :3])
             p = T[:3, 3] * 1000
-            warns = singularity_warnings(self.arm, q)
+            warns = singularity_warnings(self.arm, q, mode=MODES[self.mode.value], locked=self.locked)
             desk = workspace_violations(self.arm, q)
             selfhit = self_collisions(self.arm, q)
             hold = ""

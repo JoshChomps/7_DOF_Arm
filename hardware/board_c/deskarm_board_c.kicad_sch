@@ -2303,7 +2303,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Diode:SMAJ36A"
+		(symbol "Diode:SMAJ36CA"
 			(pin_numbers
 				(hide yes)
 			)
@@ -2326,7 +2326,7 @@
 					)
 				)
 			)
-			(property "Value" "SMAJ36A"
+			(property "Value" "SMAJ36CA"
 				(at 0 -2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2358,7 +2358,7 @@
 					)
 				)
 			)
-			(property "Description" "400W unidirectional Transient Voltage Suppressor, 36.0Vr, SMA(DO-214AC)"
+			(property "Description" "400W bidirectional Transient Voltage Suppressor, 36.0Vr, SMA(DO-214AC)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2369,7 +2369,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "unidirectional diode TVS voltage suppressor"
+			(property "ki_keywords" "bidirectional diode TVS voltage suppressor"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2391,13 +2391,13 @@
 					)
 				)
 			)
-			(symbol "SMAJ36A_0_1"
+			(symbol "SMAJ36CA_0_1"
 				(polyline
 					(pts
-						(xy -0.762 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
+						(xy -2.54 -1.27) (xy 0 0) (xy -2.54 1.27) (xy -2.54 -1.27)
 					)
 					(stroke
-						(width 0.254)
+						(width 0.2032)
 						(type default)
 					)
 					(fill
@@ -2406,10 +2406,34 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+						(xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)
 					)
 					(stroke
-						(width 0.254)
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy 2.54 -1.27) (xy 0 0) (xy 2.54 1.27)
+					)
+					(stroke
+						(width 0.2032)
 						(type default)
 					)
 					(fill
@@ -2417,7 +2441,7 @@
 					)
 				)
 			)
-			(symbol "SMAJ36A_1_1"
+			(symbol "SMAJ36CA_1_1"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
@@ -9132,7 +9156,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Diode:SMAJ36A")
+		(lib_id "Diode:SMAJ36CA")
 		(at 48.26 52.07 0)
 		(unit 1)
 		(body_style 1)
@@ -9152,7 +9176,7 @@
 				)
 			)
 		)
-		(property "Value" "SMAJ36A"
+		(property "Value" "SMAJ36CA"
 			(at 47.625 54.783 0)
 			(show_name no)
 			(do_not_autoplace no)

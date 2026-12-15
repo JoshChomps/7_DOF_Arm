@@ -219,7 +219,7 @@ walls with ribs would save roughly half the time and filament without losing sti
 | Ligament beside the seat | 9.5 mm (left), **7.5 mm** (right) | Acceptable, not generous |
 | Shoulder bore behind the seat | Ø54 | Inside the 52-54.5 mm inner-ring band that 18 quotes for the turntable step, so the stationary shoulder can touch the rotating inner ring or seal. The base uses Ø56 for the same bearing: match it |
 | Foot | 4 M4 inserts over ±30 mm, 24 mm thick | At full J2 motor torque (~43 N·m at the output) the outer inserts see roughly 0.6 kN if the cheek carries the reducer (hand estimate). Check the insert choice, or widen the pattern into the cheek's 110 mm width |
-| NEMA23 mounting | 1.1 kg motor on 4 M5 through slots in PETG, belt tension through the slot clamp | Creep at motor temperature loosens the belt (§10). An aluminium motor plate |
+| NEMA23 mounting | 1.1 kg motor on 4 M5 through slots in PETG, belt tension through the slot clamp | Creep at motor temperature loosens the belt (§10). An aluminium motor plate, as the project log B4 already says |
 | Where the motor goes | Motor 76 mm long; gap between cheeks 70 mm with the arm swinging in it, 5 mm each side | Body outboard, shaft inboard into the 5 mm gap: no room for a 15 mm belt and pulleys. The discs are outboard of the left cheek (x −60 … −72), so the belt has to be outboard too. **The J2 drive train doesn't close yet** |
 
 ### 5.3 Eccentric shaft: the bearings can't go on
@@ -443,7 +443,7 @@ anchored at 4.5 K/W for a 60 mm NEMA17, which agrees with the usual datasheet cl
 
 The first column is not realistic as continuous running (a winding past ~130 °C would cook). It shows why the
 current setting matters more than the material. **The answer to "is PETG OK" is the driver mode**, which ties to the
-open peak-or-RMS question and to the recommended mode (SR_vFOC, or CLOSE with HoldMa 90%).
+open peak-or-RMS question and to the project log's §9 recommendation (SR_vFOC, or CLOSE with HoldMa 90%).
 CLOSE with HoldMa 90% at full current puts every NEMA17 joint over PETG's limit; vFOC, which only draws the current
 the load needs, keeps every housing under 55 °C even enclosed.
 
@@ -486,7 +486,7 @@ this table. The risk register already lists "motor heat softens PETG: temperatur
 | Receiver M5 holes counterbored; tool plate seats spherical, M4 counterbored | Plain holes; Ø6 cylinders |
 | Revisions in the inventory (upper arm v3, forearm v2, yoke v3 …) | Latest: upper arm v4, forearm v5, yoke v3 *and* a v1 file; the assemblies use mixed versions (§3) |
 | M6 counterbore 6.0 deep | 6.5 |
-| J2 disc e = 1.5 | Model agrees; [03](03_actuators_gearboxes.md) says 1.6. Both pass `tools/cycloid.py`: pick one and sweep the docs |
+| J2 disc e = 1.5 | Model agrees; [03](03_actuators_gearboxes.md) and the project log say 1.6. Both pass `tools/cycloid.py`: pick one and sweep the docs |
 | 30T pulley on the eccentric shaft | 03 plans 20T/40T; `arm.toml`'s 48:1 needs 2:1 |
 | "0 clashes … complete 7-DOF arm" | 0 clashes, true; but no J3, and the missing parts are why (§3) |
 | Motors at 50-65 °C; standoffs cut heat flow > 60% | Unsourced; depends on the driver mode (§10) |
@@ -744,7 +744,7 @@ never left 120°. The tool lifts the limits in memory before it sweeps.
 **The yoke "v3" file is no better** (swapped for v1 in `SA5` in memory, J6 swept, closed unsaved): it clears the same
 ±23° (0.0004 cm³ at ±24°), clashes less at 30-60° (0.02-0.21 vs 0.05-0.49 cm³) and more at 120° (16.1 cm³ with
 the flange plus 3.9 cm³ with the receiver, against 11.9 and 0.28). The flange, not the yoke version, sets the J6
-limit. Keep v1 as the base. Not checked: v3 against the forearm (SA5 holds only the wrist).
+limit. Keep v1 as the base (§4 of the project log). Not checked: v3 against the forearm (SA5 holds only the wrist).
 
 So the §13.5 numbers stand, with J4 tightened by a degree. The next sweep is worth running only after a fix lands.
 

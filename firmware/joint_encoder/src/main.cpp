@@ -1,8 +1,8 @@
 // deskarm joint encoder node (board C, ESP32-C3).
 //
-// * Reads the joint's MT6701 over SSI every 5 ms and puts the joint-angle frame on the arm's CAN bus
-//   (ID 0x10 + JOINT_ID, 4 bytes: 14-bit angle big-endian, flags, sequence; D34). The host does the
-//   coarse + fine sum (docs/16 sec. 3.3); this board only reports the raw angle.
+// * Reads the joint's MT6701 over SSI every ENCODER_PERIOD_MS (10 ms = 100 Hz) and puts the joint-angle frame
+//   on the arm's CAN bus (ID 0x10 + JOINT_ID, 4 bytes: 14-bit angle big-endian, flags, sequence; D34). The host
+//   does the coarse + fine sum (docs/16 sec. 3.3); this board only reports the raw angle.
 // * The SSI read, the decoder and the frame are the base controller's, shared, not copied: they live in
 //   firmware/base_controller/src/mt6701 and are built in as a library (README.md in this folder).
 // * Recovers from CAN bus-off. Never waits on the bus: a frame that finds the TX queue full is dropped.

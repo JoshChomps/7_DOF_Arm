@@ -9,7 +9,10 @@ import math
 import fusion_lib as L
 from fusion_lib import CUT, JOIN, NEW, polar, circle_pts, rect, hall_sensor, hall_magnet
 
-FITS = dict(seat_fit=0.05, journal_fit=-0.05, pin_fit=0.05, press_fit=0.0, clear_fit=0.2)
+# seat_fit +0.10, journal_fit -0.05 (6806/6804/6802), journal_fit_6810 +0.02 (50 mm output stems: 0.00 rattled
+# on Josh's Prusa XL coupon, docs/print_tolerances.md, M8). Insert pockets sized for LUKAISEN OD 4.2/6.0/7.0 mm.
+FITS = dict(seat_fit=0.10, journal_fit=-0.05, journal_fit_6810=0.02, pin_fit=0.05, press_fit=0.0, clear_fit=0.2)
+INSERTS = dict(m3=3.9, m4=5.6, m5=6.6)
 F = FITS            # numeric copies for geometry (the user parameters record them in each file)
 
 # parts whose edges are rounded after building (fusion_lib.soften, docs/22 §5), with the outward normal of the face
@@ -35,9 +38,9 @@ MOTOR = {  # square, length, pilot dia x height, bolt square, shaft dia x length
 #                   J3/J4 --pins 25 --R 36 --Rr 2.5 --e 1.1 --out-circle 24 --out-pin-dia 5 (r_max 34.5)
 CYC = {
     "C2": dict(N=25, R=50, pin_d=6, e=1.6, out_r=30.65, out_pin_d=6, belt_w=15, motor="N23_76", C=95.5, belt=282,
-               bolt_r=55, screw=4.5, insert=5.6, out_bolt_r=19, land=16, mode="land", od=121, tab_r=(60.5, 72), ext=22),
+               bolt_r=55, screw=4.5, insert=INSERTS["m4"], out_bolt_r=19, land=16, mode="land", od=121, tab_r=(60.5, 72), ext=22),
     "C34": dict(N=25, R=36, pin_d=5, e=1.1, out_r=24, out_pin_d=5, belt_w=10, motor="N17_60", C=69.8, belt=231,
-                bolt_r=40, screw=3.4, insert=4.2, out_bolt_r=18, land=10, mode="spacer", od=90, tab_r=(45, 56), ext=14),
+                bolt_r=40, screw=3.4, insert=INSERTS["m3"], out_bolt_r=18, land=10, mode="spacer", od=90, tab_r=(45, 56), ext=14),
 }
 
 
@@ -51,6 +54,13 @@ def cyc(m):
     s["reach"] = max(math.hypot(x + s["e"], y) for x, y in prof)            # lobes, from the housing axis
     s["cavity"] = 2 * (s["reach"] + 0.6)
     s["carrier_d"] = round(2 * (s["out_r"] + s["out_pin_d"] / 2 + 3.5))
+    # tab screws, {tab angle: (radius, clearance dia)}: M4 at tab_r - 5. C34's 0 tab is an M3 at R 49.75: J3 is
+    # mounted turned 180 deg (R_Z180), so that tab sits over link 2's side plate, 8.5 mm of plastic between the
+    # housing passage and the link's outer face, where an M4 insert at R 51 left 0.2 mm outside it (docs/25 C3);
+    # an M3 insert there has 2.15 mm on each side
+    s["tab_holes"] = {a: (s["tab_r"][1] - 5, 4.5) for a in (0, 180, 270)}
+    if m == "C34":
+        s["tab_holes"][0] = (49.75, 3.4)
     s["pw"] = s["belt_w"] + 4                                               # 40T pulley width with flanges
     # ext: the input bearing, plate and belt sit ext mm further out on a boss with posts, so the motor (which runs
     # alongside the housing from the plate) ends ext mm short of the output face (J4: clear of the forearm)
@@ -104,7 +114,7 @@ def b_housing(p, m):
         r0, r1 = s["tab_r"]
         tab = L.rotated_rect(*polar((r0 + r1) / 2 - 2, a), r1 - r0 + 4, 16, a)
         p.ext("z", 26, 36, JOIN, polys=[tab], into=b, name=f"Tab {a}")
-        p.holes("z", 26, 36, [polar(r1 - 5, a)], 4.5, into=b, name=f"Tab hole {a}")
+        p.holes("z", 26, 36, [polar(s["tab_holes"][a][0], a)], s["tab_holes"][a][1], into=b, name=f"Tab hole {a}")
     p.cyl("z", 8, 24, s["cavity"], op=CUT, into=b, name="Disc cavity")
     p.holes("z", 8, s["ring_pin_top"], [polar(s["R"], a) for a in s["pin_angles"]], s["pin_d"] + F["pin_fit"], into=b,
             name="Ring pin holes (held at both ends)")
@@ -134,7 +144,11 @@ def b_shaft(p, m):
     p.cyl("z", 23.5, 30, 17, op=JOIN, into=b, name="Journal 17")
     p.cyl("z", 30, 35, 15 + F["journal_fit"], op=JOIN, into=b, name="Bearing 2 journal")
     p.ext("z", z0, -4 - s["ext"], CUT, polys=[rect(-8, 8, 7.0, 8)], into=b, name="Pulley flat")
-    p.cyl("z", z0, 35, 10.5, op=CUT, into=b, name="Bore (encoder rod / J3 tube)")
+    # M4 fix: C2 carries ~320 N cantilevered belt pull + 3.8 N*m torque across Z layers; press-fit a standard
+    # Ø12 x 1.0 mm steel tube (ID 10 mm clears the Ø6 encoder rod) inside the shaft to drop PETG neck stress >30x.
+    bore = 12.0 + F["press_fit"] if m == "C2" else 10.5
+    p.cyl("z", z0, 35, bore, op=CUT, into=b,
+          name="Ø12 steel tube core bore (ID 10 clears Ø6 rod, M4)" if m == "C2" else "Bore (encoder rod / J3 tube)")
 
 
 def b_pulley40(p, m):
@@ -150,7 +164,10 @@ def b_pulley40(p, m):
     p.ext("z", t0, t1, CUT, [(*polar(od / 2 - 0.22, 9 * k), 1.9) for k in range(40)], into=b, name="HTD-3M grooves")
     p.cyl("z", z0, hub1, 15.1, op=CUT, into=b, name="Bore")
     p.ext("z", z0, t1 + 1, JOIN, polys=[rect(-3, 3, 7.05, 8.5)], into=b, name="Flat key (on the shaft flat)")
-    p.ext("y", 0, 30, CUT, [(0, (t0 + t1) / 2, 3.4)], into=b, name="M3 set screw (tap) onto the flat")   # (x, z)
+    zc = (t0 + t1) / 2                                                  # (x, z) of the radial set-screw hole
+    p.ext("y", 0, 30, CUT, [(0, zc, 3.4)], into=b, name="M3 set screw clearance (onto the flat)")
+    p.ext("y", od / 2 - 7, 30, CUT, [(0, zc, INSERTS["m3"])], into=b,   # M3 x 6 insert, top 1 mm below the teeth
+          name="M3 heat-set insert pocket (holds the set screw)")
 
 
 def b_disc(p, m, second=False):
@@ -180,13 +197,13 @@ def b_carrier(p, m):
 
 def b_flange(p, m):
     s = cyc(m)
-    b = p.cyl("z", s["S1"] + 0.2, s["S2"] + 7, 50 + F["journal_fit"], body="Output flange")
+    b = p.cyl("z", s["S1"] + 0.2, s["S2"] + 7, 50 + F["journal_fit_6810"], body="Output flange")
     p.cyl("z", s["S2"] + 7, s["flange0"], 53, op=JOIN, into=b, name="Inner-ring step")
     fd = s["od"] - 4
     p.cyl("z", s["flange0"], s["flange1"], fd, op=JOIN, into=b, name="Flange plate")
     p.cyl("z", s["S1"] + 0.2, s["flange1"], 26, op=CUT, into=b, name="Bore")
-    p.holes("z", s["S1"] + 0.2, s["S1"] + 8.2, circle_pts(s["out_bolt_r"], 4, 22.5), 5.6, into=b, name="M4 carrier inserts")
-    p.holes("z", s["flange1"] - 7, s["flange1"], circle_pts(fd / 2 - 6, 6, 0), 5.6, into=b, name="M4 link inserts")
+    p.holes("z", s["S1"] + 0.2, s["S1"] + 8.2, circle_pts(s["out_bolt_r"], 4, 22.5), INSERTS["m4"], into=b, name="M4 carrier inserts")
+    p.holes("z", s["flange1"] - 7, s["flange1"], circle_pts(fd / 2 - 6, 6, 0), INSERTS["m4"], into=b, name="M4 link inserts")
     hall_magnet(p, b, hall_r(s), 36, s["flange0"])
 
 
@@ -531,9 +548,13 @@ def check_cycloid(m, angles=(0,), mates=False):
 
 # --------------------------------------------------------------------------------------------- wrist planetary (J5, J6)
 # D30: two identical stages, sun 14 / planet 19 / ring 52, module 1.0, 3 planets: (1 + 52/14)^2 = 22.22:1.
-# Stage 2 has the 18 mm face. Planets on 623 bearings and dia 3 pins (stage 1: 3 x 16, stage 2: 3 x 24).
+# M3 fix: both carriers are double-sided pin cages (lower retention ring + 3 x Ø6 mm pillars at R 19 between
+# planets + upper plate) holding the Ø3 pins in double shear (drops Stage-2 socket stress from 139 MPa to 8.1 MPa).
+# M7 fix: D39 3 mm aluminium motor plate (z 0..3) sits between motor face and printed base spacer (z 3..5).
 PG = dict(zs=14, zp=19, zr=52, n=3, m=1.0, backlash=0.15, motor="N17_40", od=72,
-          sun1=(6, 18), car1=(19, 23), sun2=(23, 42), pl2=(24, 42), car2=(42.5, 47.5), boss=(47.5, 48.5),
+          car1_lo=(5.6, 8.4), sun1=(6, 18), pl1=(9.0, 18.5), car1=(19, 23),
+          sun2=(23, 42), car2_lo=(23.8, 26.6), pl2=(27.0, 42.0), car2=(42.5, 47.5), boss=(47.5, 48.5),
+          cage_r=19.0, cage_post_d=6.0,
           b_lo=48.5, land=6, flange_t=6, flange_d=64)
 
 
@@ -545,6 +566,7 @@ def pg():
     s["flange0"] = s["b_up"] + 8.5
     s["flange1"] = s["flange0"] + s["flange_t"]
     s["pins"] = circle_pts(s["a"], s["n"])
+    s["posts"] = circle_pts(s["cage_r"], s["n"], 60.0)
     return s
 
 
@@ -558,15 +580,24 @@ def gear_pts(z, ring=False):
     return f(z, s["m"], backlash=s["backlash"] / 2, flank_points=6, arc_points=2)
 
 
-def b_pg_base(p, _):
+def b_pg_plate(p, _):
+    """3 mm aluminium motor thermal plate (D39, M7): isolates hot NEMA17 face from printed PETG housing."""
     s, mo = pg(), MOTOR[PG["motor"]]
-    b = p.cyl("z", 0, 5, s["od"], body="Base")
-    p.cyl("z", 0, 2.2, mo["pilot"][0] + F["clear_fit"], op=CUT, into=b, name="Pilot")
-    p.cyl("z", 2.2, 5, 13, op=CUT, into=b, name="Shaft passage")
+    b = p.cyl("z", 0, 3, s["od"], body="Motor plate (Al 3 mm)")
+    p.cyl("z", 0, 3, mo["pilot"][0] + 0.4, op=CUT, into=b, name="Pilot")
     sq = [(x, y) for x in (-15.5, 15.5) for y in (-15.5, 15.5)]
-    p.holes("z", 0, 5, sq, 3.4, into=b, name="M3 motor screws")
-    p.holes("z", 2, 5, sq, 6.5, into=b, name="M3 counterbores (heads inside)")
-    p.holes("z", 0, 5, circle_pts(31.8, 4), 3.4, into=b, name="M3 to housing")
+    p.holes("z", 0, 3, sq, 3.4, into=b, name="M3 motor screws (countersunk / low-head)")
+    p.holes("z", 0, 3, circle_pts(31.8, 4), 3.4, into=b, name="M3 to housing")
+
+
+def b_pg_base(p, _):
+    """Printed spacer ring (z 3..5) between the 3 mm Al motor plate and the ring gear housing."""
+    s, mo = pg(), MOTOR[PG["motor"]]
+    b = p.cyl("z", 3, 5, s["od"], body="Base spacer")
+    p.cyl("z", 3, 5, 13, op=CUT, into=b, name="Shaft passage")
+    sq = [(x, y) for x in (-15.5, 15.5) for y in (-15.5, 15.5)]
+    p.holes("z", 3, 5, sq, 6.5, into=b, name="M3 motor screw head clearance")
+    p.holes("z", 3, 5, circle_pts(31.8, 4), 3.4, into=b, name="M3 to housing")
 
 
 def b_pg_housing(p, _):
@@ -574,6 +605,8 @@ def b_pg_housing(p, _):
     b = p.cyl("z", 5, s["top"], s["od"], body="Housing")
     p.ring("z", 58, 64, 88, s["od"] - 1, op=JOIN, into=b, name="Mount flange")
     p.holes("z", 58, 64, circle_pts(40, 6, 30), 3.4, into=b, name="Mount holes")
+    for x, y in circle_pts(31.8, 4):           # Ø11 bosses, before the ring gear cut trims their inside: ~3.4 mm
+        p.cyl("z", 5, 16, 11, at=(x, y), op=JOIN, into=b, name="Insert boss")   # outside each insert, not 2.1
     rs = gear_pts(s["zr"], ring=True)
     ph = math.pi * (s["zp"] - 1) / s["zr"]                                 # gears.ring_phase
     rs = [(x * math.cos(ph) - y * math.sin(ph), x * math.sin(ph) + y * math.cos(ph)) for x, y in rs]
@@ -582,7 +615,7 @@ def b_pg_housing(p, _):
     p.cyl("z", s["b_lo"], s["b_lo"] + 7, 42 + F["seat_fit"], op=CUT, into=b, name="Lower 6806 seat")
     p.cyl("z", s["b_lo"] + 7, s["b_up"], 39, op=CUT, into=b, name="Land")
     p.cyl("z", s["b_up"], s["top"], 42 + F["seat_fit"], op=CUT, into=b, name="Upper 6806 seat")
-    p.holes("z", 5, 13, circle_pts(31.8, 4), 4.2, into=b, name="M3 inserts (base)")
+    p.holes("z", 5, 13, circle_pts(31.8, 4), INSERTS["m3"], into=b, name="M3 inserts (base)")
     hall_sensor(p, b, 28, 30, s["top"], 2.5, s["od"] / 2 + 1)
 
 
@@ -595,7 +628,7 @@ def b_pg_sun1(p, _):
 
 def b_pg_planet(p, stage):
     s = pg()
-    z0, z1 = (s["sun1"] if stage == 1 else s["pl2"])
+    z0, z1 = (s["pl1"] if stage == 1 else s["pl2"])
     b = p.polyline("z", z0, z1, NEW, gear_pts(s["zp"]), body=f"Planet {stage} (19T)")
     p.cyl("z", z0, z1, 8, op=CUT, into=b, name="Bore")
     p.cyl("z", z0, z0 + 4, 10 + F["seat_fit"], op=CUT, into=b, name="623 seat")
@@ -603,21 +636,29 @@ def b_pg_planet(p, stage):
 
 
 def b_pg_carrier1(p, _):
+    """Double-sided pin cage (M3): lower ring (z 5.6..8.4) + 3 x Ø6 pillars + upper plate (z 19..23) + sun 2."""
     s = pg()
     b = p.cyl("z", *s["car1"], 48, body="Carrier 1 + sun 2")
+    p.ext("z", s["car1_lo"][1], s["car1"][0], JOIN, [(*xy, s["cage_post_d"]) for xy in s["posts"]],
+          into=b, name="Cage pillars (clears planets by 4.4 mm, ring by 3.0 mm)")
+    p.ring("z", *s["car1_lo"], 46, 20, op=JOIN, into=b, name="Cage lower ring (clears Sun 1 OD 16)")
     p.polyline("z", *s["sun2"], JOIN, gear_pts(s["zs"]), into=b, name="Sun 2 (14T)")
-    p.holes("z", *s["car1"], s["pins"], 3 + F["press_fit"], into=b, name="Stage-1 pins (3 x 16)")
+    p.holes("z", s["car1_lo"][0], s["car1"][1], s["pins"], 3 + F["press_fit"], into=b, name="Stage-1 pins (double shear, 3 x 16)")
     p.cyl("z", s["car1"][0], s["car1"][0] + 7, 6.5, op=CUT, into=b, name="Motor shaft tip clearance")
 
 
 def b_pg_carrier2(p, _):
+    """Double-sided output pin cage (M3): drops Stage-2 PETG socket bearing stress from 139 MPa to 8.1 MPa."""
     s = pg()
     b = p.cyl("z", *s["car2"], 48, body="Carrier 2 (output)")
+    p.ext("z", s["car2_lo"][1], s["car2"][0], JOIN, [(*xy, s["cage_post_d"]) for xy in s["posts"]],
+          into=b, name="Cage pillars (clears planets by 4.4 mm, ring by 3.0 mm)")
+    p.ring("z", *s["car2_lo"], 46, 20, op=JOIN, into=b, name="Cage lower ring (clears Sun 2 OD 16)")
     p.cyl("z", *s["boss"], 33, op=JOIN, into=b, name="Inner-ring boss")
     p.cyl("z", s["boss"][1], s["b_up"] + 7 - 0.2, 30 + F["journal_fit"], op=JOIN, into=b, name="6806 journal (0.2 short)")
-    p.holes("z", *s["car2"], s["pins"], 3 + F["press_fit"], into=b, name="Stage-2 pins (3 x 24)")
+    p.holes("z", s["car2_lo"][0], s["car2"][1], s["pins"], 3 + F["press_fit"], into=b, name="Stage-2 pins (double shear, 3 x 22)")
     p.cyl("z", s["car2"][0], s["b_up"] + 7, 10, op=CUT, into=b, name="Bore")
-    p.holes("z", s["b_up"] + 7 - 8.2, s["b_up"] + 6.8, circle_pts(10.5, 3, 90), 4.2, into=b, name="M3 inserts (flange)")
+    p.holes("z", s["b_up"] + 7 - 8.2, s["b_up"] + 6.8, circle_pts(10.5, 3, 90), INSERTS["m3"], into=b, name="M3 inserts (flange)")
 
 
 def b_pg_flange(p, _):
@@ -627,7 +668,7 @@ def b_pg_flange(p, _):
     p.cyl("z", s["b_up"] + 7, s["flange1"], 10, op=CUT, into=b, name="Bore")
     p.holes("z", s["b_up"] + 7, s["flange1"], circle_pts(10.5, 3, 90), 3.4, into=b, name="M3 to carrier stem")
     p.holes("z", s["flange1"] - 3, s["flange1"], circle_pts(10.5, 3, 90), 6.5, into=b, name="Counterbores")
-    p.holes("z", s["flange1"] - 5, s["flange1"], circle_pts(27, 6, 0), 4.2, into=b, name="M3 inserts (link)")
+    p.holes("z", s["flange1"] - 5, s["flange1"], circle_pts(27, 6, 0), INSERTS["m3"], into=b, name="M3 inserts (link)")
     hall_magnet(p, b, 28, 30, s["flange0"])
 
 
@@ -636,8 +677,9 @@ def b_pg_spacer(p, _):
     p.ring("z", s["b_lo"] + 7, s["b_up"], 33, 30.1, body="Inner spacer")
 
 
-PG_BUILDERS = {"base": b_pg_base, "housing": b_pg_housing, "sun1": b_pg_sun1, "planet1": lambda p, m: b_pg_planet(p, 1),
-               "carrier1": b_pg_carrier1, "planet2": lambda p, m: b_pg_planet(p, 2), "carrier2": b_pg_carrier2,
+PG_BUILDERS = {"plate": b_pg_plate, "base": b_pg_base, "housing": b_pg_housing, "sun1": b_pg_sun1,
+               "planet1": lambda p, m: b_pg_planet(p, 1), "carrier1": b_pg_carrier1,
+               "planet2": lambda p, m: b_pg_planet(p, 2), "carrier2": b_pg_carrier2,
                "flange": b_pg_flange, "spacer": b_pg_spacer}
 
 
@@ -717,19 +759,18 @@ def check_pg(angles=(0,), mates=False):
             hits = L.interference(d)
             res.append(f"motor {t} deg: " + (", ".join(f"{k} {v} mm3" for k, v in hits.items()) or "clear"))
         if mates:
-            # planet 2 over carrier 1's plate: carrier 1 and sun 2 are one body, so a measured minimum finds the
-            # sun 2 mesh instead (0.04 mm, a false CHECK until 21 Oct); the axial gap is checked from the numbers
-            g = pg()["pl2"][0] - pg()["car1"][1]
-            res.append(f"{'ok   ' if abs(g - 1.0) < 0.03 else 'CHECK'} planet2 / carrier1 plate (axial, from the numbers): {g:.3f} (want 1.0)")
+            # Axial clearances of the double-sided cages (carrier1/carrier2 rings clear base/carrier1 and planets)
+            g = pg()["car2_lo"][0] - pg()["car1"][1]
+            res.append(f"{'ok   ' if abs(g - 0.8) < 0.03 else 'CHECK'} carrier2 lower ring / carrier1 plate (axial): {g:.3f} (want 0.8)")
             res += _mates(occ, [
                 ("carrier2", "6806_lo_in", 0), ("carrier2", "6806_lo_out", ">"), ("flange", "6806_up_in", 0),
                 ("flange", "6806_up_out", ">"), ("flange", "carrier2", 0.2), ("spacer", "6806_lo_in", 0),
                 ("spacer", "6806_up_in", 0), ("spacer", "6806_up_out", ">"), ("housing", "6806_lo_out", 0),
                 ("housing", "6806_up_out", 0), ("housing", "6806_up_in", ">"), ("housing", "flange", ">"),
-                ("base", "housing", 0), ("base", "motor", 0), ("sun1", "motor", 0.05), ("sun1", "base", 1.0),
-                ("planet1_0", "base", 1.0), ("planet1_0", "carrier1", 1.0),
-                ("planet2_0", "carrier2", 0.5), ("sun1", "carrier1", 1.0), ("sun1", "planet1_0", ">"),
-                ("planet1_0", "housing", ">"), ("carrier1", "planet2_0", ">"), ("planet2_0", "housing", ">"),
+                ("plate", "motor", 0), ("plate", "base", 0), ("base", "housing", 0), ("sun1", "motor", 0.05),
+                ("sun1", "base", 1.0), ("planet1_0", "carrier1", ">"), ("planet2_0", "carrier2", ">"),
+                ("sun1", "carrier1", ">"), ("sun1", "planet1_0", ">"), ("planet1_0", "housing", ">"),
+                ("carrier1", "planet2_0", ">"), ("planet2_0", "housing", ">"),
                 ("carrier1", "housing", ">"), ("carrier2", "housing", ">"), ("motor", "carrier1", ">")])
     finally:
         doc.close(False)

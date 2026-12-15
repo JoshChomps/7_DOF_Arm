@@ -54,8 +54,8 @@ Buffer                                                                    ░░
 - [ ] **First bench test: streaming.** Send the driver a new position target every 10-20 ms and watch what it does
       ([04](04_electronics_control.md), "Streaming setpoints"). Everything in the twin assumes this works
 - [ ] Bench: PLA prototype → **PETG** version (PETG-CF only as the optional experiment, D16). Measure backlash, stiffness,
-      torque vs speed, backdrive, efficiency, heat → [`tests/actuator_bench.md`](../tests/actuator_bench.md) → **gearbox decision**.
-      Put the measured numbers into `arm.toml` (`gear_stiffness`, `backlash_deg`, `efficiency`, `[drive] torque_derate`) so the physics sim matches
+      torque vs speed (confirm whether MKS `SR_vFOC` runs $i_d = 0$ or field-weakening; if $i_d = 0$, cap J2 `vmax` to ~44 °/s, J3/J4 to ~70 °/s), backdrive, efficiency, heat → [`tests/actuator_bench.md`](../tests/actuator_bench.md) → **gearbox decision**.
+      Put the measured numbers into `arm.toml` (`gear_stiffness`, `backlash_deg`, `efficiency`, `[drive] torque_derate`, `[drive] field_weakening`) so the physics sim matches
 - [ ] SimpleFOC testbed: current/velocity/position loops, first Bode plot
 - [x] CAD J1, J2, **J3 upper-arm roll** + printed upper-arm link, J4 (belt + cycloid); **J3 and J4 share one actuator design** (done 20 Oct, docs/19 §14 and docs/20). The counterbalance was sized at ~1.5 N/mm with the CAD's 70 / 98 mm geometry and deferred (D41)
 - [x] Copy CAD masses and centres of mass into `arm.toml` `[[masses]]`; re-run `tools/torque_budget.py` and the spring sizing (20 Oct, `tools/cad_masses.py`; re-run after each CAD change)
@@ -77,7 +77,7 @@ Buffer                                                                    ░░
 - **Exit:** the flange goes where the twin says, repeatably.
 
 ## Weeks 15-18 (6 Jan: 2 Feb): Tool changer + 3-prong gripper + control quality
-- [ ] Kinematic-coupling plates, bayonet, pogo block, tool MCU firmware (ID + open/close)
+- [ ] Kinematic-coupling plates, 3× M4 mechanical clamp ears (positive latch), pogo block, tool MCU firmware (ID + open/close)
 - [ ] 3-prong self-centering gripper with Fin Ray TPU tips
 - [x] S-curve trajectories, TOPP-RA (done early in sim, 1 Oct, along with straight-line moves, teach & replay, MuJoCo physics + torque check, gearbox compliance/backlash, self-collision check: `software/deskarm`). Still to do on hardware: run them on the real arm
 - **Exit:** tool swap < 30 s with auto-detect; pick-and-place from the twin.

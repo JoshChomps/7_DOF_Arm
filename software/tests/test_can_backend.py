@@ -199,3 +199,32 @@ def test_speed_mode_tracks_a_moving_target():
 def test_unknown_mode_is_refused():
     with pytest.raises(ValueError):
         make(mode="torque")
+
+
+def test_springless_startup_compensates_j2_windup_with_output_encoder_and_ref():
+    """S1: Without counterbalance spring, J2 static wind-up (~1.1-2.2 deg) must not trip the 2.5 deg turn boundary."""
+    from deskarm.encoders import Calibration
+
+    q_motor = np.deg2rad([0, 90, 0, 0, 0, 0, 0])                 # stretched horizontally
+    tau = ARM.gravity_torque(q_motor, 0.0)
+    k = np.array([j.gear_stiffness for j in ARM.joints])
+    b = np.array([j.backlash for j in ARM.joints])
+    sag = np.divide(tau, k, out=np.zeros(ARM.n), where=k > 0) + np.sign(tau) * b / 2
+    turns = RATIO * q_motor / (2 * np.pi)
+    ref = (q_motor - 2 * np.pi * (turns - np.floor(turns) - 0.2) / RATIO, np.full(ARM.n, 0.2))
+    clock = Clock()
+    bus = mks.SimBus(turns=turns, clock=clock, encoders={2: ARM.joints[1].ratio, 4: ARM.joints[3].ratio})
+    bus.deflection.update({2: -sag[1], 4: -sag[3]})
+    cal = {"J2": Calibration(1, [0.0, 0.0, 0.0]), "J4": Calibration(1, [0.0, 0.0, 0.0])}
+    be = CanBackend(ARM, bus, q_motor, ref=ref, encoders=cal)
+    assert np.allclose(be.read_motor(), q_motor, atol=1e-4)
+    assert np.allclose(be.read()[[1, 3]], (q_motor - sag)[[1, 3]], atol=np.radians(0.05))
+
+
+def test_stationary_position_mode_suppresses_redundant_f5_spam():
+    """E1: Holding still must not blast F5 moves every tick."""
+    backend, bus, clock = make()
+    backend.enable()
+    run(backend, clock, 0.4)                                     # 20 ticks stationary at home
+    f5_per_joint = len(sent(bus, mks.MOVE, 1))
+    assert 1 <= f5_per_joint <= 4                                # initial + keep-alive only, not 20

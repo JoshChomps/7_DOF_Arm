@@ -76,6 +76,12 @@ mechanical power per big joint ([03](03_actuators_gearboxes.md) §1b) and ~25 W 
 18 AWG silicone is fine everywhere; it is the bend and twist life that needs care, not the current. These are rough
 upper bounds from the motor data in `arm.toml`; measure the real supply current on the bench.
 
+**Board A power branch split (reconciled with the 4-wire moving harness):** Board A provides four fused XT30 outputs
+(see `hardware/README.md`): `J5` (10 A) feeds the base-mounted J1 + J2 drivers directly; `J6` (10 A) feeds the single
+4-wire moving trunk up the arm (J3–J7 + gripper); `J7` is a spare 10 A tap; `J8` (3 A) feeds auxiliary/tool or bench
+Board C taps. CAN runs at **1 Mbps** (`firmware/joint_encoder`, `deskarm.bridge`) with Board C streaming at **100 Hz**
+and `CanBackend` staggering diagnostic queries to avoid same-ID CAN 2.0B bus collisions.
+
 **Connectors at every module boundary: XT30(2+2).** One plug carries 24 V, GND, CAN-H and CAN-L, so each actuator
 connects to the next with a single connector and can be swapped as a unit. It is the connector Voron-style CAN
 toolheads use. Each driver gets a short pigtail from its own header *(check the SERVO42D connector type on arrival)*
@@ -184,13 +190,13 @@ coarse sensor that far off can't be trusted to be inside it. Math and the code: 
 | **Total** | **~3.65°** against ±3.75° | Very thin; subtract the model's predicted wind-up (τ/k, already in `deskarm.physics`) and it drops to ~2.05° (26 Oct; 3.5° and 2.1° with the estimated 14.9 N·m; 3.1° and 1.7° before the 15 Oct INL correction) |
 
 J3/J4: 1.5 + 0.3 + 0.25 + 1.31 (6.9 N·m ÷ 300, CAD masses) ≈ 3.4° against ±3.75° (3.3° with the estimates, 2.9° before
-15 Oct). What the code does (26 Oct): `CanBackend` takes the coarse reading from the *calibrated* encoder, so the INL is
-already removed and about 1.9° is left on J2 (wind-up plus half the backlash), inside its 2.5° refusal limit (two
-thirds of the window). It does not subtract the predicted wind-up yet: with an uncalibrated sensor J2 would land near
-3.65° and the start would be refused. Adding `deflection` (as `DualLoop` computes it) to the coarse reading is a
-small open item. J5/J6: about 3.2° against ±8.1°. So a
-coarse sensor with a degree or so of error is enough for job A on every joint, including one read through a pickup
-with some backlash.
+15 Oct). What the code does: `CanBackend` takes the coarse reading from the *calibrated* encoder and **adds the model's
+predicted static gravity wind-up** ($\tau_g / k$ using `arm.gravity_torque`) to estimate the motor-side angle before
+wrapping turns, so even without the counterbalance spring (D41) J2 stays well inside its 2.5° refusal limit. On
+hall-only joints, `deskarm.startup.start_angles()` trusts a saved angle **only** when `jt.gravity_free` is true
+(`J1` and `J7`); gravity-loaded hall-only joints (`J5`, `J6`) are required to home or provide an encoder. J5/J6: about
+3.2° against ±8.1°. So a coarse sensor with a degree or so of error is enough for job A on every joint, including one
+read through a pickup with some backlash.
 
 **Joints that need no coarse sensor at all.** J1 (yaw) and J7 (tool roll) carry almost no gravity torque, so they don't
 move while the power is off unless someone pushes them. The host saves the last joint angles; at power-up the saved
@@ -378,7 +384,7 @@ So: no SolidWorks. Parameters in is `tools/fusion_skeleton.py` (13 Oct); masses 
 
 ## 7. Order of work (7 Oct; the skeleton, envelopes and wrist are done in the scripted CAD of 13-21 Oct; the base-board layout, the bench gearbox and the harness twist test are still to do)
 
-1. **Now:** base board layout (§4 step 7); skeleton with envelopes.
+1. **Now:** base board layout (§4 step 7); skeleton with envelopes (standing item 2 in the project log §12).
 2. **With the J2 bench gearbox:** the J2 module's interface, including its harness entry and exit.
 3. **With J3/J4:** the twist section through J3; cut a test harness and cycle it on the bench.
 4. **Before drawing board C:** decide the encoder plan in §3.7 (through-rod on J2/J4, through-tube on J3, none on J1/J7;

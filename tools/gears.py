@@ -75,20 +75,38 @@ def _inv(a):
     return math.tan(a) - a
 
 
+def check_undercut(zs, zp, module, pressure_deg=20.0, xs=0.0, xp=0.0, addendum=1.0):
+    """Return (sun_ok, planet_ok, sun_tan, planet_tan, loa) checking that neither gear's tip circle
+    extends past the other gear's base-circle interference point on the line of action."""
+    alpha = math.radians(pressure_deg)
+    a = module * (zs + zp) / 2
+    loa = a * math.sin(alpha)
+    ra_s = module * zs / 2 + (addendum + xs) * module
+    rb_s = module * zs / 2 * math.cos(alpha)
+    ra_p = module * zp / 2 + (addendum + xp) * module
+    rb_p = module * zp / 2 * math.cos(alpha)
+    sun_tan = math.sqrt(max(ra_s * ra_s - rb_s * rb_s, 0.0))
+    pl_tan = math.sqrt(max(ra_p * ra_p - rb_p * rb_p, 0.0))
+    return sun_tan <= loa + 1e-9, pl_tan <= loa + 1e-9, sun_tan, pl_tan, loa
+
+
 def gear_outline(z, module, pressure_deg=20.0, backlash=0.0, addendum=1.0, dedendum=1.25,
-                 flank_points=16, arc_points=6):
+                 flank_points=16, arc_points=6, shift=0.0):
     """Closed CCW outline of an external involute gear (list of (x, y), mm).
 
     ``backlash`` thins every tooth by backlash/2 along the pitch circle (each gear of a pair takes
     half the total). A negative value thickens teeth, which is how ring-gear tooth *spaces* are
-    widened (see ring_outline).
+    widened (see ring_outline). ``shift`` is the dimensionless profile-shift coefficient x
+    (ISO 21771): positive shifts the tooth outward (+x*m) and thickens it at the pitch circle by
+    +2*x*m*tan(alpha), eliminating undercut on low tooth counts (z < 17 at 20 deg). For a
+    zero-centre-distance-change planetary set, choose xs = -xp and xr = +xp.
     """
     alpha = math.radians(pressure_deg)
     r = module * z / 2
     rb = r * math.cos(alpha)
-    ra = r + addendum * module
-    rf = r - dedendum * module
-    s_half = (math.pi * module / 2 - backlash / 2) / (2 * r)   # half tooth angle at pitch circle
+    ra = r + (addendum + shift) * module
+    rf = r - (dedendum - shift) * module
+    s_half = (math.pi * module / 2 + 2 * shift * module * math.tan(alpha) - backlash / 2) / (2 * r)
 
     def theta(rho):  # polar half-angle of the flank at radius rho
         rho = max(rho, rb)
@@ -129,9 +147,9 @@ def gear_outline(z, module, pressure_deg=20.0, backlash=0.0, addendum=1.0, deden
     return pts
 
 
-def ring_space_outline(z, module, pressure_deg=20.0, backlash=0.0, **kw):
+def ring_space_outline(z, module, pressure_deg=20.0, backlash=0.0, shift=0.0, **kw):
     """Outline of the ring's tooth *spaces* (an external gear shape); ring = disc - this."""
-    return gear_outline(z, module, pressure_deg, backlash=-backlash, addendum=1.25, dedendum=1.0, **kw)
+    return gear_outline(z, module, pressure_deg, backlash=-backlash, addendum=1.25, dedendum=1.0, shift=shift, **kw)
 
 
 # --------------------------------------------------------------------------- solids ----------
@@ -153,8 +171,11 @@ def twist_for(pitch_radius, face, helix_deg):
 
 
 def make_set(zs, zp, zr, n, module, face=12.0, helix=30.0, backlash=0.15, pressure=20.0,
-             sun_bore=5.0, planet_bore=10.0, ring_od=None):
-    """Return dict of manifold solids + 2D layout for one planetary set."""
+             sun_bore=5.0, planet_bore=10.0, ring_od=None, shift_planet=0.0):
+    """Return dict of manifold solids + 2D layout for one planetary set.
+
+    ``shift_planet`` applies a zero-centre-distance-change profile shift: xp = +x, xs = -x, xr = +x.
+    """
     from manifold3d import CrossSection
 
     if zr != zs + 2 * zp:
@@ -162,11 +183,11 @@ def make_set(zs, zp, zr, n, module, face=12.0, helix=30.0, backlash=0.15, pressu
     rs, rp, rr = module * zs / 2, module * zp / 2, module * zr / 2
     a = rs + rp
     wall = max(3 * module, 4.0)
-    ring_od = ring_od or module * (zr + 2.5) + 2 * wall
+    ring_od = ring_od or module * (zr + 2.5 + 2 * max(shift_planet, 0.0)) + 2 * wall
 
-    sun2d = _cs(gear_outline(zs, module, pressure, backlash / 2))
-    planet2d = _cs(gear_outline(zp, module, pressure, backlash / 2))
-    ring_space2d = _cs(ring_space_outline(zr, module, pressure, backlash / 2))
+    sun2d = _cs(gear_outline(zs, module, pressure, backlash / 2, shift=-shift_planet))
+    planet2d = _cs(gear_outline(zp, module, pressure, backlash / 2, shift=+shift_planet))
+    ring_space2d = _cs(ring_space_outline(zr, module, pressure, backlash / 2, shift=+shift_planet))
     if sun_bore:
         sun2d = sun2d - CrossSection.circle(sun_bore / 2, 64)
     if planet_bore:

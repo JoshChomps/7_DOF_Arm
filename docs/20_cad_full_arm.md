@@ -35,8 +35,8 @@ together. That also confirms the CAD has `arm.toml`'s link lengths. J7 is the sa
 can't show it: the point is on its axis.
 
 The hub folder `Admin Project / DeskArm_Parts` holds 62 `DA_` files. 46 are printed or bought parts, each in its own
-file with the fits as user parameters (`seat_fit` 0.05, `journal_fit` −0.05, `pin_fit` 0.05, `press_fit` 0,
-`clear_fit` 0.2 mm, [print_tolerances](print_tolerances.md)). There are 4 module sub-assemblies (`DA_SA_C2`, `_C34`,
+file with the fits as user parameters (`seat_fit` 0.05 when built, **0.10 since 11-12 Nov**, every seat part rebuilt and saved at 0.10,
+`journal_fit` −0.05, `pin_fit` 0.05, `press_fit` 0, `clear_fit` 0.2 mm, [print_tolerances](print_tolerances.md)). There are 4 module sub-assemblies (`DA_SA_C2`, `_C34`,
 `_P56`, `_P7`), 10 links and tool parts, and `DA_ARM`. `DA_SA_P56_dup_old` and `DA_SA_P7_dup_old` are stale
 duplicates for Josh to delete.
 
@@ -94,7 +94,7 @@ The links are plates and collars that bolt module to module:
   collar on J6's mount flange.
 - **Link 6.** A side plate on the J6 flange and a bridge on J7's −y, +y and −x tabs; the bridge stops at x 35, short
   of the J7 motor.
-- **Tool changer.** The receiver is on the J7 flange (ISO 9409-1-31.5-4-M5 plus a Ø5 dowel). It has 3 balls,
+- **Tool changer.** The receiver is on the J7 flange (three M5 on the ISO 9409-1 31.5 circle plus a Ø5 dowel; four M5 until 12 Nov, [25](25_qa_review.md)). It has 3 balls,
   3 magnets and 6 pogo pins against the tool plate's V-grooves, magnets and pads. The tool plate takes the gripper on
   6 blind M3 inserts at PCD 40.
 

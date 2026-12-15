@@ -13,14 +13,14 @@ alone) and come from the CAD and the slicer since; the numbers here are from 26 
 |---|---|---|---|
 | Reach | 400 mm | Not stated in the README (larger arm) | **~440 mm** (J2 axis → flange) |
 | Payload | 1 kg | - | **1 kg at full reach** |
-| Repeatability | 0.08 mm (claimed) | - | ≤ 0.5 mm (stretch 0.2 mm) |
+| Repeatability | 0.08 mm (claimed) | - | ≤ 0.5 mm (stretch 0.2 mm; requires DualLoop + ribbed links; uncalibrated pose accuracy ~1–3 mm) |
 | Mass | 5.5 kg | ~14-15 kg | **9.77 kg** from the CAD (5.53 kg past the shoulder) |
 | DOF | 6 | 6 | **7** (6 with J3 locked) |
 | Motors | 6× NEMA17 (3× 65 N·cm, 2× 45 N·cm, 1× 16 N·cm pancake) | 3× NEMA23, 2× NEMA17, 1× NEMA14 | 1× NEMA23, 6× NEMA17 |
 | Reducers | Precision planetary + belts | Printed cycloidal + belts (J1-J5), planetary (J6) | Printed cycloidal (J1), belt + cycloidal (J2-J4), planetary (J5-J7) |
-| Material | PETG | Printed | PETG (ASA next to hot motors) |
-| Structure | Printed PETG | Fully printed | **Printed** (PETG box-section links) |
-| Cost | Kit sold | ~$1,000-1,500 | ~USD 1,031 core |
+| Material | PETG | Printed | PETG (ASA next to hot motors + 3 mm Al thermal plates) |
+| Structure | Printed PETG | Fully printed | **Printed** (PETG ribbed C-channel links) |
+| Cost | Kit sold | ~$1,000-1,500 | ~USD 1,180 core (~1,298 w/ 10% cont.) |
 
 Being PAROL6-sized keeps it desk-friendly. The Faze4-style printed cycloidal drives are what keep it cheap.
 
@@ -78,14 +78,14 @@ Why this layout:
 |---|---|---|---|
 | Reach (J2 axis → flange) | **~440 mm** | - | 190 + 180 + 70 mm links. PAROL6 is 400 mm |
 | Payload (beyond gripper) | **1.0 kg at full reach** (PAROL6-class) | 1.5 kg, moved slowly (every joint still holds it: ≥ 1.67× its static load) | From `tools/torque_budget.py`, with the drawn 3-prong gripper (~0.12 kg with its motor and board). A ~0.4 kg human-like hand would use ~0.3 kg of the payload |
-| Repeatability | ≤ 0.5 mm | ≤ 0.2 mm | Depends on backlash and stiffness. Output encoders help |
-| Max joint speed | J1 90 °/s, **J2 55 °/s, J3/J4 75 °/s**, J5/J6 180 °/s, J7 270 °/s | - | Power-limited: at 24 V a stepper delivers ~11-22 W at the joint whatever the ratio, and lifting 15 N·m at 55 °/s already takes 14 W. The MKS drivers accept 12-24 V, so more voltage is not available. See [03](03_actuators_gearboxes.md) §1b |
+| Repeatability | ≤ 0.5 mm (uncalibrated pose accuracy ~1–3 mm) | ≤ 0.2 mm | Depends on backlash, link stiffness (ribbed C-channels) and DualLoop output encoders |
+| Max joint speed | J1 90 °/s, **J2 55 °/s, J3/J4 75 °/s**, J5/J6 180 °/s, J7 270 °/s | - | Power-limited at 24 V (~11-22 W per joint). If bench testing shows MKS `SR_vFOC` runs quadrature FOC ($i_d = 0$, no field weakening), cap `vmax` to **J2 44 °/s, J3 70 °/s, J4 72 °/s** (`tools/torque_budget.py`). See [03](03_actuators_gearboxes.md) §1b |
 | Arm mass | **9.77 kg** from the CAD (5.53 kg past the shoulder; 8.0 and 4.4 estimated before the CAD) | < 7.5 kg | PAROL6 is 5.5 kg (6-DOF, smaller motors, no drivers on the arm). Seven steppers + drivers alone are ~3.7 kg. Where it is, what it costs and what each fix buys: [15](15_mass_and_design_options.md) |
 | Base footprint | ≤ 200 mm dia | - | Clamps to a desk edge or bolts to a weighted board |
 | Print volume | Multi-part assemblies, **most parts ≤ 170 mm** | One-piece variants ≤ 280 mm | A1 mini by default. Friend's Prusa CORE One L (300×300×330, enclosed) for big parts and ASA, see [12](12_printing_fabrication.md) |
 | Supply | 24 V DC | - | One PSU, e-stop cuts motor power |
 | Wires through arm | 4 (24 V, GND, CAN-H, CAN-L) | - | Everything else is local to each joint |
-| Budget | **≤ USD $1,000** (≈ CAD 1,400) incl. tax, **tools tracked separately** | Can flex higher | Core ≈ USD 1,031 (≈ 1,134 with 10% contingency, USD 134 over the cap; 104 on 8 Oct, before the CAD-counted pins, encoders and gripper), see [07](07_bom_budget_sourcing.md) |
+| Budget | **≤ USD $1,000** (≈ CAD 1,400) incl. tax, **tools tracked separately** | Can flex higher | Core ≈ USD 1,180 (≈ 1,298 with 10% contingency, after realistic PCBA/shipping, Al plates, Ø12 steel tube and insert top-up), see [07](07_bom_budget_sourcing.md) |
 | Schedule | Feature-complete **early March 2027** (~30 h/week) | Mid-Feb | See [08](08_roadmap.md) |
 | J7 rotation | **Continuous** (slip ring) | - | Lets the gripper spin/screw without winding up its cable |
 

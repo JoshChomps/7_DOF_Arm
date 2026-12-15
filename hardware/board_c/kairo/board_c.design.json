@@ -2,7 +2,7 @@
 "components": {
 "J1": {"lib_id": "Connector_Generic:Conn_01x02", "value": "24V IN: 24V GND", "footprint": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"},
 "D1": {"lib_id": "Device:D_Schottky", "value": "SS16", "footprint": "Diode_SMD:D_SMA", "params": {"v_f": "0.75V", "i_rating": "1A", "v_rating": "60V"}, "limits": {"v_f": "max"}, "source": "Vishay SS12-SS16 datasheet, document 88746 (rev. 23-Apr-2020): p.1 IF(AV) 1.0 A, VRRM 60 V for SS16; p.2 VF 0.75 V max at 1.0 A for SS15-SS16. Reverse-polarity diode"},
-"D2": {"lib_id": "Diode:SMAJ36A", "value": "SMAJ36A", "footprint": "Diode_SMD:D_SMA"},
+"D2": {"lib_id": "Diode:SMAJ36CA", "value": "SMAJ36CA", "footprint": "Diode_SMD:D_SMA"},
 "C8": {"lib_id": "Device:C", "value": "4.7uF", "footprint": "Capacitor_SMD:C_1206_3216Metric", "params": {"mpn": "HHV1206R7475K101NSPJ"}},
 "C9": {"lib_id": "Device:C", "value": "100nF", "footprint": "Capacitor_SMD:C_0603_1608Metric", "params": {"mpn": "AM03B104K500NT"}},
 "R13": {"lib_id": "Device:R", "value": "100k", "footprint": "Resistor_SMD:R_0603_1608Metric", "params": {"tolerance": "1%", "p_rating": "0.1W"}, "source": "generic 0603 1% thick film; value from TI SNVSAC1 Figure 7"},

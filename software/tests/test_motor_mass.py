@@ -79,6 +79,16 @@ def test_flat_limit_without_datasheet_values():
     assert arm.torque_limit(arm.vmax * 3)[3] == pytest.approx(j.torque_max)
 
 
+def test_standard_foc_id0_is_strictly_bounded_by_field_weakening():
+    """M5: i_d = 0 standard FOC matches holding torque at standstill and falls faster past corner speed."""
+    w = np.linspace(0.0, 150.0, 151)
+    t_fw = stepper_torque(w, **N17, voltage=24.0, field_weakening=True)
+    t_id0 = stepper_torque(w, **N17, voltage=24.0, field_weakening=False)
+    assert t_id0[0] == pytest.approx(N17["hold_torque"])
+    assert np.all(t_id0 <= t_fw + 1e-12)
+    assert t_id0[-1] < 0.7 * t_fw[-1]
+
+
 # ---------------------------------------------------------------- mass model ---------------
 def test_stretched_arm_gravity_torque_matches_the_mass_list_by_hand():
     """Arm straight out: torque = sum(m g lever), levers read straight from arm.toml. A pitch joint's lever is the

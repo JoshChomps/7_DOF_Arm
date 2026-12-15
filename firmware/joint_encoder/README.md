@@ -62,8 +62,8 @@ Add `--build-property "compiler.cpp.extra_flags=-DJOINT_ID=3"` for another joint
 `libraries` folder (both are needed: through a junction, `../slcan` is looked up next to it). In `cmd`:
 
 ```bat
-mklink /J "%USERPROFILE%\OneDrive\Documents\Arduino\libraries\mt6701" <path-to>\7_DOF_Arm\firmware\base_controller\src\mt6701
-mklink /J "%USERPROFILE%\OneDrive\Documents\Arduino\libraries\slcan" <path-to>\7_DOF_Arm\firmware\base_controller\src\slcan
+mklink /J "%USERPROFILE%\OneDrive\Documents\Arduino\libraries\mt6701" D:\Coding_Projects\.6_DOF_Arm\firmware\base_controller\src\mt6701
+mklink /J "%USERPROFILE%\OneDrive\Documents\Arduino\libraries\slcan" D:\Coding_Projects\.6_DOF_Arm\firmware\base_controller\src\slcan
 ```
 
 Then open `joint_encoder.ino`, board **ESP32C3 Dev Module**, **USB CDC On Boot: Enabled**, the board's COM port, Upload.

@@ -201,19 +201,29 @@ def analytic_ik_7dof(arm: ArmModel, T_target: np.ndarray, psi: float, q_ref: np.
     z2 = (E - S) / L1                               # = (c1 s2, s1 s2, c2)
 
     solutions = []
+    xy_norm = float(np.hypot(z2[0], z2[1]))
     for sgn in (1.0, -1.0):                         # (q1, q2) and (q1 + pi, -q2) give the same z2
         q2 = sgn * np.arccos(np.clip(z2[2], -1.0, 1.0))
-        q1 = np.arctan2(sgn * z2[1], sgn * z2[0]) if np.hypot(z2[0], z2[1]) > 1e-9 else q_ref[0]
-        R02 = rot_z(q1) @ _RXM @ rot_z(q2) @ _RXP      # DH frames 1-2 (alphas -90, +90)
-        w = R02.T @ (W - S)                         # = (L2 c3 s4, L2 s3 s4, L1 + L2 c4)
+        q1_base = np.arctan2(sgn * z2[1], sgn * z2[0]) if xy_norm > 1e-9 else q_ref[0]
+        R02_base = rot_z(q1_base) @ _RXM @ rot_z(q2) @ _RXP
+        w_base = R02_base.T @ (W - S)               # = (L2 c3 s4, L2 s3 s4, L1 + L2 c4)
         for q4 in (np.arccos(np.clip(c4, -1, 1)), -np.arccos(np.clip(c4, -1, 1))):
             s4 = np.sign(np.sin(q4))
-            q3 = np.arctan2(s4 * w[1], s4 * w[0])
-            R04 = R02 @ rot_z(q3) @ _RXM @ rot_z(q4) @ _RXP
-            for q5, q6, q7 in _zyz(R04.T @ R, q_ref[4]):
-                q = _nearest_in_limits(arm, wrap_angle(np.array([q1, q2, q3, q4, q5, q6, q7])), q_ref)
-                if q is not None and (not verify or np.linalg.norm(pose_error(T_target, arm.fk(q))) < tol * 10):
-                    solutions.append(q)
+            q3_base = np.arctan2(s4 * w_base[1], s4 * w_base[0])
+            # When q2 == 0 or pi, J1 and J3 are coaxial: only q1 + c2*q3 is fixed, so if fixing q1 = q_ref[0]
+            # pushes q3 past its limit, split the yaw between J1 and J3 inside both limits.
+            pairs = [(q1_base, q3_base)]
+            if xy_norm <= 1e-9:
+                c2 = 1.0 if np.cos(q2) >= 0 else -1.0
+                yaw = q1_base + c2 * q3_base
+                q1_alt = float(np.clip(yaw / 2.0, arm.lower[0], arm.upper[0]))
+                pairs.append((q1_alt, c2 * (yaw - q1_alt)))
+            for q1, q3 in pairs:
+                R04 = rot_z(q1) @ _RXM @ rot_z(q2) @ _RXP @ rot_z(q3) @ _RXM @ rot_z(q4) @ _RXP
+                for q5, q6, q7 in _zyz(R04.T @ R, q_ref[4]):
+                    q = _nearest_in_limits(arm, wrap_angle(np.array([q1, q2, q3, q4, q5, q6, q7])), q_ref)
+                    if q is not None and (not verify or np.linalg.norm(pose_error(T_target, arm.fk(q))) < tol * 10):
+                        solutions.append(q)
 
     unique: list[np.ndarray] = []
     for sol in solutions:
@@ -438,17 +448,39 @@ def swivel(arm: ArmModel, q: np.ndarray, psi_target: float, iters: int = 300,
 
 # --------------------------------------------------------------------------- singularities -
 def singularity_warnings(arm: ArmModel, q: np.ndarray, angle_tol_deg: float = 5.0,
-                         shoulder_tol: float = 0.02) -> list[str]:
-    """Human-readable warnings when the SRS arm is near one of its three classic singularities."""
+                         shoulder_tol: float = 0.02, mode: str = "6dof", locked=(),
+                         sigma_tol: float = 0.005) -> list[str]:
+    """Human-readable warnings when the SRS arm is near a kinematic singularity (docs/23_singularities_and_ccd.md).
+
+    In ``mode="6dof"`` (J3 locked, default for backward compatibility), checks the three classic 6-DOF
+    singularities: wrist (J6 ≈ 0°), straight elbow (J4 ≈ 0°), and shoulder (wrist centre on J1 axis).
+    In ``mode="7dof"`` with all 7 joints free, only straight elbow (J4 ≈ 0°) and combined J2 ≈ 0° & J6 ≈ 0°
+    are singular; wrist-only and shoulder-only are resolved by J3. With custom ``locked`` joints, also
+    checks the smallest singular value of the weighted reduced pose Jacobian.
+    """
     tol = np.deg2rad(angle_tol_deg)
+    locked_set = set(locked)
+    if mode == "6dof":
+        locked_set.add(J3)
     out = []
-    if abs(np.sin(q[5])) < np.sin(tol):
-        out.append("wrist singularity: J6 ≈ 0°, so J5 and J7 are aligned")
     if abs(q[3]) < tol:
         out.append("elbow singularity: arm almost straight (J4 ≈ 0°)")
-    _, _, W = arm.srs_points(q)
-    if np.hypot(W[0], W[1]) < shoulder_tol:
-        out.append("shoulder singularity: wrist centre on the J1 axis")
+    if J3 in locked_set:
+        if abs(np.sin(q[5])) < np.sin(tol):
+            out.append("wrist singularity: J6 ≈ 0°, so J5 and J7 are aligned")
+        _, _, W = arm.srs_points(q)
+        if np.hypot(W[0], W[1]) < shoulder_tol:
+            out.append("shoulder singularity: wrist centre on the J1 axis")
+    else:
+        if abs(np.sin(q[1])) < np.sin(tol) and abs(np.sin(q[5])) < np.sin(tol):
+            out.append("combined shoulder+wrist singularity: J2 ≈ 0° and J6 ≈ 0° simultaneously")
+    if locked_set and locked_set != {J3} and not out:
+        free = [i for i in range(arm.n) if i not in locked_set]
+        if len(free) >= 6:
+            W = np.diag([1.0, 1.0, 1.0, 0.3, 0.3, 0.3])
+            smin = float(np.linalg.svd(W @ arm.jacobian(q)[:, free], compute_uv=False)[-1])
+            if smin < sigma_tol:
+                out.append(f"near singularity with locked joints (σ_min = {smin:.4f})")
     return out
 
 
@@ -492,12 +524,12 @@ def solve_ik(arm: ArmModel, T_target: np.ndarray, q_ref: np.ndarray, mode: str =
     psi0 = swivel_angle(arm, q_ref)
     psi0 = 0.0 if np.isnan(psi0) else psi0
     for k in range(0, 181, 5):
-        for p in {psi0 + np.deg2rad(k), psi0 - np.deg2rad(k)}:
+        candidates = (psi0,) if k == 0 else (psi0 + np.deg2rad(k), psi0 - np.deg2rad(k))
+        for p in candidates:
             sols = analytic_ik_7dof(arm, T_target, float(wrap_angle(p)), q_ref)
             if sols:
                 return _result(arm, sols[0], T_target, pos_tol, rot_tol, 0, "analytic (psi search)")
-    return res
-    # Restart from the closed-form 6-DOF solutions, which are good seeds far from q_ref.
+    # Fallback (e.g. straight elbow where psi is undefined): restart DLS from closed-form 6-DOF seeds.
     for seed in analytic_ik_6dof(arm, T_target, q_ref):
         r = solve_dls(arm, T_target, seed, nullspace=ns, **tols)
         if r.success:

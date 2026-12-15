@@ -57,17 +57,18 @@ def reference(state: dict):
 def start_angles(arm, state: dict, coarse=None):
     """(q_start, trusted): per joint the coarse reading if given (not NaN), else the saved angle, else home.
 
-    ``trusted[j]`` says the start can be made exact: a coarse reading, or a saved angle on a hall joint.
-    Untrusted joints must stand at ``arm.home`` (the jig) or be homed.
+    ``trusted[j]`` says the start can be made exact: a coarse reading, or a saved angle on a gravity-free
+    hall joint (``jt.gravity_free``, i.e. J1 and J7 — joints under gravity may sag after E-stop even when
+    equipped with a D42 hall switch). Untrusted joints must stand at ``arm.home`` (the jig) or be homed.
     """
     n = arm.n
     q = np.array(arm.home, float)
     trusted = np.zeros(n, bool)
     saved = state.get("q_deg")
     if saved is not None and len(saved) == n:
-        hall = np.array([jt.hall is not None for jt in arm.joints])
-        q[hall] = np.radians(saved)[hall]
-        trusted |= hall
+        safe = np.array([jt.hall is not None and jt.gravity_free for jt in arm.joints])
+        q[safe] = np.radians(saved)[safe]
+        trusted |= safe
     if coarse is not None:
         c = np.asarray(coarse, float)
         have = ~np.isnan(c)

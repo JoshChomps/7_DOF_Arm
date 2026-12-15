@@ -183,9 +183,13 @@ def test_singularity_warnings():
     assert singularity_warnings(ARM, ARM.home) == []
     q = ARM.home.copy(); q[5] = 0.0
     assert any("wrist" in w for w in singularity_warnings(ARM, q))
+    assert singularity_warnings(ARM, q, mode="7dof") == []           # J3 resolves wrist-only in 7-DOF (docs/23)
     q = ARM.home.copy(); q[3] = 0.0
     assert any("elbow" in w for w in singularity_warnings(ARM, q))
+    assert any("elbow" in w for w in singularity_warnings(ARM, q, mode="7dof"))
     assert any("shoulder" in w for w in singularity_warnings(ARM, np.zeros(ARM.n)))  # straight up
+    q_comb = ARM.home.copy(); q_comb[1] = 0.0; q_comb[5] = 0.0       # J2=0 and J6=0 simultaneously
+    assert any("combined" in w for w in singularity_warnings(ARM, q_comb, mode="7dof"))
 
 
 # ------------------------------------------------------------------ constraint tasks / desk ----

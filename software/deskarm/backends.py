@@ -133,10 +133,13 @@ class CanBackend:
     patience = 10            # steps without a reply before a joint counts as lost
     hall_active = 0          # IN_1 level with the magnet there: an A3144 pulls low (check on the bench)
     hall_margin = np.radians(2.0)
+    hall_every = 3           # poll IO (34H) every N ticks when not homing (every tick while homing)
+    keepalive_every = 10     # re-send stationary F5 every N ticks to refresh driver heartbeat without bus spam
+    pace_timeout = 0.002     # s: wait for phase-1 replies before sending phase-2 frames to the same CAN IDs
     speed_gain = 0.25        # speed mode: fraction of the position error removed per step (< 0.5 with the lag)
 
     def __init__(self, arm: ArmModel, bus, q_start, *, ids=None, ref=None, heartbeat_ms: int = 500,
-                 timeout: float = 0.5, mode: str = "position", encoders=None):
+                 timeout: float = 0.5, mode: str = "position", encoders=None, payload_kg: float = 0.0):
         if mode not in ("position", "speed"):
             raise ValueError(f"mode is 'position' or 'speed', not {mode!r}")
         self.mode = mode
@@ -161,19 +164,32 @@ class CanBackend:
         self.homing: set[int] = set()           # joints whose hall check is off while they home
         self._halls = [j for j, jt in enumerate(arm.joints) if jt.hall is not None]
         self._enabled, self._target, self._tick, self._prev_goal = False, None, 0, None
+        self._last_move: np.ndarray | None = None
         self._heard = np.zeros(arm.n, dtype=int)
         self._seen = np.zeros(arm.n, dtype=int)            # tick of each output encoder's last good reading
         self._lock = threading.Lock()
         p = self._ask(mks.AXIS)                            # the output encoders' readings arrive meanwhile
         self._axis = np.array([int.from_bytes(p[c], "big", signed=True) for c in self.ids])
         q = np.array(q_start, dtype=float)
+        link_est = {}
         for j, cal in self._cal.items():
             r, jt = self.output.get(j), arm.joints[j]
             if r is None or not r.good:
                 raise RuntimeError(f"no good reading from {jt.name}'s output encoder ({r}): check board C and its magnet")
             q[j] = cal.angle(r.turn, (jt.lower + jt.upper) / 2)
+            link_est[j] = q[j]
         if ref is not None:
-            coarse, q = q, absolute_angle(q, self._turns(), sign * ratio, *map(np.asarray, ref))
+            coarse = q.copy()
+            # Output encoders read the link angle; add predicted static wind-up so springless J2 sag
+            # (1.5-3 deg) does not push coarse alignment across a motor-turn boundary (3.75 deg).
+            if link_est and arm.moving_mass > 0:
+                from .counterbalance import spring_torque
+                tau0 = arm.gravity_torque(q, payload_kg) - spring_torque(arm, q)
+                for j in link_est:
+                    jt = arm.joints[j]
+                    if jt.gear_stiffness > 0 and abs(tau0[j]) > 1e-6:
+                        coarse[j] += tau0[j] / jt.gear_stiffness + np.sign(tau0[j]) * jt.backlash / 2
+            q = absolute_angle(coarse, self._turns(), sign * ratio, *map(np.asarray, ref))
             off = np.abs(q - coarse) > np.pi / ratio * 2 / 3
             if off.any():
                 raise RuntimeError(f"start angles of {self._names(off)} are near a motor-turn boundary from the "
@@ -190,9 +206,12 @@ class CanBackend:
             self.faults.clear()
             for cid in self.ids:
                 self._send(mks.frame(cid, mks.ENABLE, b"\x01"))
+            self._wait_replies(self.ids, self.pace_timeout)
+            for cid in self.ids:
                 self._send(mks.frame(cid, mks.HEARTBEAT, self.heartbeat_ms.to_bytes(4, "big")))
             self._heard[:] = self._seen[:] = self._tick
             self._target = self._q()
+            self._last_move = None
             self._enabled = True
 
     def estop(self) -> None:
@@ -221,6 +240,9 @@ class CanBackend:
             if self._enabled and lost.any():
                 self._fault("bus", f"no reply from {self._names(lost)}: check power, CAN wiring and ids")
             self._check_encoders()
+            # Phase 1: motion commands. MKS drivers reply on the SAME CAN ID as requests, so wait for
+            # Phase-1 replies before sending Phase-2 polls to the same IDs to prevent CAN 2.0B collisions.
+            phase1_ids = []
             if self._enabled and self.mode == "speed":
                 goal = self._offset + self._target * self._cpr
                 prev = self._prev_goal if self._prev_goal is not None else goal
@@ -229,18 +251,36 @@ class CanBackend:
                 self._prev_goal = goal
                 for j, cid in enumerate(self.ids):
                     self._send(mks.speed_frame(cid, int(rpm[j]), self._acc[j]))
+                    phase1_ids.append(cid)
             elif self._enabled:
                 goal = np.round(self._offset + self._target * self._cpr).astype(int)
                 rpm = np.clip(np.abs(goal - self._axis) / mks.COUNTS / dt * 60, 1, self._rpm_max).astype(int)
+                keepalive = (self._tick % self.keepalive_every == 0)
                 for j, cid in enumerate(self.ids):
-                    self._send(mks.move_frame(cid, int(rpm[j]), self._acc[j], int(goal[j])))
+                    unchanged = (self._last_move is not None and goal[j] == self._last_move[j]
+                                 and self._axis[j] == goal[j])
+                    if not unchanged or keepalive:
+                        self._send(mks.move_frame(cid, int(rpm[j]), self._acc[j], int(goal[j])))
+                        phase1_ids.append(cid)
+                self._last_move = goal
+            if phase1_ids:
+                self._wait_replies(phase1_ids, self.pace_timeout)
             self._check_halls(dt)
+            # Phase 2: position polls (31H)
             for cid in self.ids:
                 self._send(mks.frame(cid, mks.AXIS))
-                if self._tick % 10 == 0:
-                    self._send(mks.frame(cid, mks.STALLED))
-            for j in self._halls:
-                self._send(mks.frame(self.ids[j], mks.IO))
+            # Phase 3: secondary polls (staggered so STALLED and non-homing IO don't stack on the same tick)
+            aux = []
+            if self._tick % 10 == 0:
+                aux = [(cid, mks.STALLED) for cid in self.ids]
+            else:
+                poll_halls = [j for j in self._halls if j in self.homing or (self._tick % self.hall_every == 1)]
+                if poll_halls:
+                    aux = [(self.ids[j], mks.IO) for j in poll_halls]
+            if aux:
+                self._wait_replies([cid for cid, _ in aux], self.pace_timeout)
+                for cid, code in aux:
+                    self._send(mks.frame(cid, code))
 
     def set_angle(self, j: int, angle: float) -> None:
         """Declare joint ``j``'s current angle (rad): after homing onto its hall switch."""
@@ -286,7 +326,7 @@ class CanBackend:
                 continue
             jt = self.arm.joints[j]
             d = abs((q[j] - jt.hall + np.pi) % (2 * np.pi) - np.pi)          # J7 sees its magnet every turn
-            slack = self.hall_margin + 2 * jt.vmax * dt                      # the input is one poll behind
+            slack = self.hall_margin + (1 + self.hall_every) * jt.vmax * dt  # covers staggered hall poll cadence
             if on != (d <= jt.hall_width / 2) and abs(d - jt.hall_width / 2) > slack:
                 self._fault(jt.name, f"{jt.name}: the hall switch says {'near' if on else 'away from'} "
                             f"{np.degrees(jt.hall):.0f} deg but the angle is {np.degrees(q[j]):.1f} deg: "
@@ -343,34 +383,66 @@ class CanBackend:
             self._seen[j] = self._tick
         return True
 
-    def _drain(self):
+    def _wait_replies(self, expected_ids, timeout: float):
+        """Drain incoming frames until every driver in ``expected_ids`` has replied (or ``timeout`` elapses)."""
+        import time
+
+        pending = set(expected_ids)
+        seen = self._drain()
+        pending -= seen
+        if not pending or timeout <= 0:
+            return
+        deadline = time.monotonic() + timeout
+        while pending:
+            rem = deadline - time.monotonic()
+            if rem <= 0:
+                break
+            msg = self.bus.recv(min(0.0005, rem))
+            if msg is None:
+                # Non-blocking mock buses (like SimBus) return None immediately when empty; don't spin wait.
+                if hasattr(self.bus, "_out"):
+                    break
+                continue
+            cid = self._handle_msg(msg)
+            if cid is not None:
+                pending.discard(cid)
+
+    def _handle_msg(self, msg) -> int | None:
         from .bridge import STATUS_FRAME_ID, decode_status
 
+        if msg.arbitration_id == STATUS_FRAME_ID:
+            if decode_status(msg.data).estop_pressed:
+                self._fault("estop", "E-stop pressed (motor power is off)")
+            return None
+        if self._angle_frame(msg):
+            return None
+        j, r = self._index.get(msg.arbitration_id), mks.reply(msg.arbitration_id, msg.data)
+        if j is None or r is None:
+            return None
+        code, p = r
+        name = self.arm.joints[j].name
+        self._heard[j] = self._tick
+        if code == mks.AXIS:
+            self._axis[j] = int.from_bytes(p, "big", signed=True)
+        elif code == mks.IO:
+            self.inputs[j] = p[0]
+        elif code == mks.STALLED and p[0]:
+            self._fault(name, f"{name} stalled (the driver may have released the shaft)")
+        elif code == mks.SPEED and p[0] == 0:
+            self._fault(name, f"{name} refused the speed command")
+        elif code == mks.MOVE and p[0] in (mks.MOVE_FAIL, mks.MOVE_END_LIMIT):
+            self._fault(name, f"{name} refused the move" if p[0] == mks.MOVE_FAIL else f"{name} hit an end limit")
+        elif code in (mks.ENABLE, mks.HEARTBEAT, mks.STOP) and p[0] == 0:
+            self._fault(name, f"{name} did not accept command {code:02X}h")
+        return msg.arbitration_id
+
+    def _drain(self) -> set[int]:
+        seen: set[int] = set()
         while (msg := self.bus.recv(0.0)) is not None:
-            if msg.arbitration_id == STATUS_FRAME_ID:
-                if decode_status(msg.data).estop_pressed:
-                    self._fault("estop", "E-stop pressed (motor power is off)")
-                continue
-            if self._angle_frame(msg):
-                continue
-            j, r = self._index.get(msg.arbitration_id), mks.reply(msg.arbitration_id, msg.data)
-            if j is None or r is None:
-                continue
-            code, p = r
-            name = self.arm.joints[j].name
-            self._heard[j] = self._tick
-            if code == mks.AXIS:
-                self._axis[j] = int.from_bytes(p, "big", signed=True)
-            elif code == mks.IO:
-                self.inputs[j] = p[0]
-            elif code == mks.STALLED and p[0]:
-                self._fault(name, f"{name} stalled (the driver may have released the shaft)")
-            elif code == mks.SPEED and p[0] == 0:
-                self._fault(name, f"{name} refused the speed command")
-            elif code == mks.MOVE and p[0] in (mks.MOVE_FAIL, mks.MOVE_END_LIMIT):
-                self._fault(name, f"{name} refused the move" if p[0] == mks.MOVE_FAIL else f"{name} hit an end limit")
-            elif code in (mks.ENABLE, mks.HEARTBEAT, mks.STOP) and p[0] == 0:
-                self._fault(name, f"{name} did not accept command {code:02X}h")
+            cid = self._handle_msg(msg)
+            if cid is not None:
+                seen.add(cid)
+        return seen
 
     def _fault(self, key, text):
         if key not in self.faults or self._enabled:        # stop once per new fault, not on every repeat
@@ -380,4 +452,4 @@ class CanBackend:
     def _halt(self):
         for cid in (mks.BROADCAST, *self.ids):
             self._send(mks.stop_frame(cid))
-        self._enabled, self._target, self._prev_goal = False, None, None
+        self._enabled, self._target, self._prev_goal, self._last_move = False, None, None, None

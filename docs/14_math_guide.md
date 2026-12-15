@@ -1425,13 +1425,15 @@ clear the pulley ([20](20_cad_full_arm.md)); $a$ = 0.10, $b$ = 0.15 m did the sa
 
 ```python
 import numpy as np
+from dataclasses import replace
 from deskarm import load_arm
 from deskarm.counterbalance import spring_torque
+from deskarm.kinematics import Counterbalance
 
 arm = load_arm()
-cb = arm.counterbalance
+cb = arm.counterbalance or Counterbalance(1, 0.07, 0.098, 1499.0)   # D41 deferred the spring (stiffness = 0 in arm.toml)
 theta = np.deg2rad(50)
-tau = spring_torque(arm, [0, theta, 0, 0, 0, 0, 0])[1]
+tau = spring_torque(replace(arm, counterbalance=cb), [0, theta, 0, 0, 0, 0, 0])[1]
 assert np.isclose(abs(tau), cb.stiffness * cb.anchor_height * cb.attach_distance * np.sin(theta))
 ```
 
@@ -2144,14 +2146,21 @@ and 0.67°; with the loop they are within 0.035° 3 s after the move ends and 0.
 
 ```python
 import numpy as np
+from dataclasses import replace
 from types import SimpleNamespace
 from deskarm import load_arm
 from deskarm.control import DualLoop
+from deskarm.kinematics import Counterbalance
 
 arm = load_arm()
 q = np.radians([0, 90, 0, 0, 0, 0, 0])                   # stretched out
-d = DualLoop(SimpleNamespace(arm=arm), payload_kg=1.0).deflection(q)
-assert np.allclose(np.degrees(np.abs(d[[1, 3]])), [0.850, 1.495], atol=0.001)       # Steps 1-2
+# D41 deferred the spring (stiffness = 0 in arm.toml): J2 carries the full 16.57 N m -> 1.832 deg
+d_nospring = DualLoop(SimpleNamespace(arm=arm), payload_kg=1.0).deflection(q)
+assert np.allclose(np.degrees(np.abs(d_nospring[[1, 3]])), [1.832, 1.495], atol=0.001)
+# With the sized 1499 N/m spring fitted: J2 drops to 0.850 deg (Steps 1-2)
+arm_cb = replace(arm, counterbalance=Counterbalance(1, 0.07, 0.098, 1499.0))
+d = DualLoop(SimpleNamespace(arm=arm_cb), payload_kg=1.0).deflection(q)
+assert np.allclose(np.degrees(np.abs(d[[1, 3]])), [0.850, 1.495], atol=0.001)
 
 f, zeta, ki = 3.64, 0.060, 1.0                           # first mode, stretched, 1 kg (sim)
 w = 2 * np.pi * f
@@ -2245,9 +2254,12 @@ $$
 \tau_\text{th}=k\delta+0.15\thinspace\text{N·m}
 $$
 
-which is 0.38 N·m on J2 ($k$ = 600) and 0.265 N·m on J3/J4 ($k$ = 300). The guard trips when any of J2-J4 has stayed
-over its threshold for `debounce` = 0.03 s (2 polls at 50 Hz, 3 at 100 Hz). A force $F$ in direction $u$ at the tool
-puts $\tau=J^Tu\thinspace F$ on the joints (§3), so the smallest force a joint can see is
+which is 0.38 N·m on J2 ($k$ = 600) and 0.265 N·m on J3/J4 ($k$ = 300). Because real MT6701 readings carry ~0.05°
+RMS magnetic noise (which multiplies by $k$ to ~0.52 N·m RMS on J2 before filtering), `ContactGuard` passes the raw
+observer residual through a 2-stage exponential low-pass filter (`filter_tau` = 0.05 s) into `external` while keeping
+the unfiltered residual inside the momentum state `z` so dynamic moves stay unbiased. The guard trips when any of
+J2-J4 has stayed over its threshold for `debounce` = 0.03 s (2 polls at 50 Hz, 3 at 100 Hz). A force $F$ in direction
+$u$ at the tool puts $\tau=J^Tu\thinspace F$ on the joints (§3), so the smallest force a joint can see is
 $\tau_\text{th}/\lvert J_i^Tu\rvert$: the threshold over that joint's lever arm. A step in force crosses the threshold
 after
 
@@ -2272,7 +2284,7 @@ estimate lags the force.
 
 **Step 8: an unknown payload.** A mass $\Delta m$ at the tool that the guard wasn't told about looks like a push:
 $r=-\Delta m\thinspace g_1(\theta)$ with $g_1$ the gravity torque of 1 kg at the tool. At rest, `tare()` fits
-$\Delta m=-g_1\cdot r/(g_1\cdot g_1)$ over J2-J4 and rebuilds the model with it. It can only explain errors shaped like
+$\Delta m=-g_1\cdot r/(g_1\cdot g_1)$ over J2-J4 and rebuilds the model with it (refusing poses where $g_1\cdot g_1 \lt 10^{-3}\text{ N}^2\cdot\text{m}^2$, such as straight up, where the payload has no gravity lever arm). It can only explain errors shaped like
 a tool mass; a wrong arm mass gives a different fit at every pose.
 
 **What it can't see.** Forces with no lever on J2, J3 or J4: along the line through their axes (pulling the stretched

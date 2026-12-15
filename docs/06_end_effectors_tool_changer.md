@@ -10,7 +10,7 @@ under 30 seconds by hand, and the arm should know which tool is attached.
 ### Mechanical
 | Item | Spec |
 |---|---|
-| J7 output → changer (arm side) | **ISO 9409-1-31.5-4-M5** bolt pattern (31.5 mm pitch circle, 4 × M5), Ø6 locating pin |
+| J7 output → changer (arm side) | **Three M5 on the ISO 9409-1 31.5 mm pitch circle**, Ø5 locating pin. Until 12 Nov this was the full ISO 9409-1-31.5-4-M5 pattern; four screws cut into the ball seats and insert pockets, so it is three at 120° ([25](25_qa_review.md) C1, C2). A standard ISO tool no longer bolts straight to the flange |
 | Location | **Kinematic coupling**: 3 steel balls (Ø6 mm) on the tool plate seat into 3 V-grooves (pairs of Ø4 mm steel dowels pressed into the arm plate) at 120°. The tool lands in the same place every time with no play |
 | Retention | **Quarter-turn bayonet** with a spring-loaded detent (v1, manual) + 2-4 N52 magnets to hold the tool while it is being latched |
 | Stretch (v3) | Servo-actuated or passive latch that the robot operates itself, with a tool rack on the desk (auto tool change) |

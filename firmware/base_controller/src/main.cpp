@@ -20,15 +20,54 @@ namespace {
 
 class UsbOutput : public slcan::Output {
 public:
+    static constexpr size_t kCap = USB_TX_BUF_SIZE;
+    static constexpr size_t kReserve = USB_TX_STATUS_RESERVE;
+
     void write(const char* data, size_t len) override {
-        // Never block the CAN loop if the PC isn't reading: drop and count instead.
-        if (Serial.availableForWrite() < static_cast<int>(len)) {
+        // Drain whatever HWCDC can accept now, then buffer the rest in RAM so bursts never drop on a
+        // small hardware FIFO. Keep kReserve bytes free for priority E-stop status frames (0x7F0).
+        flush();
+        const size_t limit = priority ? kCap : (kCap > kReserve ? kCap - kReserve : kCap);
+        if (used + len > limit) {
             ++usb_dropped;
             return;
         }
-        Serial.write(reinterpret_cast<const uint8_t*>(data), len);
+        if (used == 0 && Serial.availableForWrite() >= static_cast<int>(len)) {
+            Serial.write(reinterpret_cast<const uint8_t*>(data), len);
+            return;
+        }
+        for (size_t i = 0; i < len; ++i) {
+            buf[tail] = static_cast<uint8_t>(data[i]);
+            tail = (tail + 1) % kCap;
+        }
+        used += len;
+        flush();
     }
+
+    bool flush() {
+        bool moved = false;
+        while (used > 0) {
+            const int avail = Serial.availableForWrite();
+            if (avail <= 0) break;
+            const size_t contig = (head + used <= kCap) ? used : (kCap - head);
+            const size_t chunk = static_cast<size_t>(avail) < contig ? static_cast<size_t>(avail) : contig;
+            const size_t n = Serial.write(&buf[head], chunk);
+            if (n == 0) break;
+            head = (head + n) % kCap;
+            used -= n;
+            moved = true;
+        }
+        return moved;
+    }
+
+    bool priority = false;
     uint32_t usb_dropped = 0;
+
+private:
+    uint8_t buf[kCap] = {};
+    size_t head = 0;
+    size_t tail = 0;
+    size_t used = 0;
 };
 
 constexpr uint32_t kRxQueueLen = 64;
@@ -177,7 +216,9 @@ void send_status(uint32_t now) {
     can_port.tx_failed = false;
     can_port.dropped = 0;
     usb.usb_dropped = 0;
+    usb.priority = true;
     parser.report_frame(slcan::encode_status(st), static_cast<uint16_t>(now % 60000));
+    usb.priority = false;
 }
 
 void service_bus_off() {
@@ -198,7 +239,7 @@ void setup() {
 
 void loop() {
     const uint32_t now = millis();
-    bool busy = false;               // did this pass move any data?
+    bool busy = usb.flush();         // drain buffered USB TX replies before reading more CAN traffic
 
     while (Serial.available() > 0) {
         parser.feed(static_cast<char>(Serial.read()));

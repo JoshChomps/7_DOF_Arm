@@ -41,6 +41,7 @@ import numpy as np  # noqa: E402
 
 from deskarm.counterbalance import spring_torque  # noqa: E402
 from deskarm.kinematics import G, load_arm  # noqa: E402
+from deskarm.motor import stepper_torque  # noqa: E402
 
 # ---------------------------------------------------------------- CONFIG ----
 PAYLOAD_KG = 1.0          # rated payload at FULL horizontal reach (PAROL6-class)
@@ -154,6 +155,30 @@ def main(argv=None):
               f"{np.rad2deg(j.vmax):>6.0f}d/s{rpm:>11.0f}{need:>16.1f}:1{atv[i] * j.vmax:>13.1f} W")
     print("  A stepper on a fixed supply makes roughly constant POWER above its corner speed, so a higher")
     print("  ratio buys torque near standstill but not speed under load. More voltage would, but the MKS drivers stop at 24 V.")
+
+    # Sensitivity check: standard quadrature FOC (i_d = 0, no field weakening) — MKS SR_vFOC firmware is closed-source
+    # and may not inject negative d-axis current; bench-verify dynamic torque vs rpm before relying on full vmax.
+    print(f"\nStandard FOC sensitivity (i_d = 0, no field weakening — bench-verify MKS SR_vFOC):")
+    print(f"{'Joint':<8}{'at vmax (FW)':>14}{'at vmax (id=0)':>16}{'drop':>8}{'id=0 / hold':>13}{'safe vmax (id=0)':>18}")
+    d = arm.drive
+    for i, j in enumerate(arm.joints):
+        if j.hold_torque <= 0 or j.rated_current <= 0:
+            continue
+        t_id0 = float(stepper_torque(j.vmax * j.ratio, j.hold_torque, j.rated_current, j.resistance,
+                                     j.inductance, d.voltage, d.pole_pairs, field_weakening=False)[0])
+        atv_id0 = d.torque_derate * t_id0 * j.ratio * j.efficiency
+        hold = static[i] * SAFETY_FACTOR
+        drop = 100.0 * (atv_id0 / atv[i] - 1.0) if atv[i] > 1e-9 else 0.0
+        ratio_h = atv_id0 / hold if hold > 1e-9 else float("inf")
+        # find largest joint speed (deg/s) where i_d = 0 still covers hold
+        ws = np.linspace(0.0, j.vmax, 401)
+        ts = d.torque_derate * stepper_torque(ws * j.ratio, j.hold_torque, j.rated_current, j.resistance,
+                                              j.inductance, d.voltage, d.pole_pairs, field_weakening=False) * j.ratio * j.efficiency
+        ok_w = ws[ts >= hold]
+        safe_deg = np.rad2deg(ok_w[-1]) if ok_w.size else 0.0
+        r_str = f"{ratio_h:13.2f}" if np.isfinite(ratio_h) else f"{'-':>13}"
+        flag = "  ok" if ratio_h >= 1.0 else "  LOW (reduce vmax)"
+        print(f"{j.name:<8}{atv[i]:>12.2f}Nm{atv_id0:>14.2f}Nm{drop:>7.1f}%{r_str}{safe_deg:>14.0f} d/s{flag}")
 
     if payload < HEAVY_PAYLOAD_KG:
         s_h, _, _, _, _ = budget(arm, HEAVY_PAYLOAD_KG)

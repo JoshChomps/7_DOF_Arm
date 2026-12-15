@@ -14,10 +14,10 @@ A,1,D7,B560C,D_SMC,,,PCBA
 A,1,D8,+5V green,LED_0603_1608Metric,F.0603.00025/P2-0603G1TS2-06T-002,C7496818,PCBA
 A,1,F1,2A logic,Fuse_1812_4532Metric,,,PCBA
 A,1,F2,1A coil,Fuse_1206_3216Metric,,,PCBA
-A,1,F3,J1+J2 blade,Fuseholder_Blade_Mini_Keystone_3568,,,hand
-A,1,F4,J3+J4 blade,Fuseholder_Blade_Mini_Keystone_3568,,,hand
-A,1,F5,J5-J7 blade,Fuseholder_Blade_Mini_Keystone_3568,,,hand
-A,1,F6,AUX/tool blade,Fuseholder_Blade_Mini_Keystone_3568,,,hand
+A,1,F3,J1+J2 blade (10 A),Fuseholder_Blade_Mini_Keystone_3568,,,hand
+A,1,F4,J3-J7 arm trunk blade (10 A),Fuseholder_Blade_Mini_Keystone_3568,,,hand
+A,1,F5,Spare branch blade,Fuseholder_Blade_Mini_Keystone_3568,,,hand
+A,1,F6,AUX/tool/Board C blade (3 A),Fuseholder_Blade_Mini_Keystone_3568,,,hand
 A,1,J1,24V IN XT30 male,AMASS_XT30UPB-M_1x02_P5.0mm_Vertical,,,hand
 A,1,J10,5V AUX,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,,,hand
 A,1,J2,E-STOP NC loop,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,,hand
@@ -30,7 +30,7 @@ A,1,J8,AUX/tool XT30 female,AMASS_XT30UPB-F_1x02_P5.0mm_Vertical,,,hand
 A,1,J9,TO BOARD B,JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical,,,hand
 A,1,L1,6.8uH,L_7.3x7.3_H4.5,ZEMS0730-6R8M,C41415571,PCBA
 A,2,Q1 Q2,AOD4185,TO-252-2,,,PCBA
-A,1,Q3,DMN6075S,SOT-23,,,PCBA
+A,1,Q3,AO3422 (55V 2.1A 2.5V-Vgs logic-level),SOT-23,AO3422,,PCBA
 A,2,R1 R2,10k,R_0603_1608Metric,,,PCBA
 A,1,R10,90.9k,R_0603_1608Metric,,,PCBA
 A,1,R11,200k,R_0603_1608Metric,ABD03K2003FT,C43720265,PCBA
@@ -94,7 +94,7 @@ C,5,C2 C6 C7 C11 C12,10uF,C_0805_2012Metric,HGC0805R5106K250NSLJ,C19103847,PCBA
 C,5,C3 C4 C5 C9 C10,100nF,C_0603_1608Metric,AM03B104K500NT,C20616238,PCBA
 C,1,C8,4.7uF 100V,C_1206_3216Metric,HHV1206R7475K101NSPJ,C22367839,PCBA
 C,2,D1 D3,SS16,D_SMA,,,PCBA
-C,1,D2,SMAJ36A,D_SMA,,,PCBA
+C,1,D2,SMAJ36CA,D_SMA,SMAJ36CA,,PCBA
 C,2,D4 D5,SS14,D_SMA,,,PCBA
 C,2,D6 D7,green (status / 3V3),LED_0603_1608Metric,F.0603.00025/P2-0603G1TS2-06T-002,C7496818,PCBA
 C,1,J1,24V IN: 24V GND,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,,,hand

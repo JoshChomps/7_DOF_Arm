@@ -107,6 +107,7 @@ class Joint:
     driver: str = "S42D_CAN"        # MKS board type, as its version reply (40H) names it
     hall: float | None = None       # joint angle (rad) at the centre of its hall switch's band, if it has one
     hall_width: float = 0.0         # width of the band where the switch reads "magnet" (rad)
+    gravity_free: bool = False      # True only on joints that carry no gravity sag when unpowered (J1, J7)
 
     @property
     def torque_max(self) -> float:
@@ -143,6 +144,7 @@ class Drive:
     voltage: float = 24.0
     torque_derate: float = 0.75     # fraction of the ideal motor envelope to plan with
     pole_pairs: int = 50            # 1.8 deg hybrid stepper
+    field_weakening: bool = True    # False = i_d = 0 standard FOC (verify MKS SR_vFOC on bench)
 
 
 @dataclass(frozen=True)
@@ -379,7 +381,8 @@ def arm_from_config(cfg: dict) -> ArmModel:
     dcfg = cfg.get("drive", {})
     drive = Drive(voltage=float(dcfg.get("voltage", 24.0)),
                   torque_derate=float(dcfg.get("torque_derate", 0.75)),
-                  pole_pairs=int(dcfg.get("pole_pairs", 50)))
+                  pole_pairs=int(dcfg.get("pole_pairs", 50)),
+                  field_weakening=bool(dcfg.get("field_weakening", True)))
 
     def joint(j: dict) -> Joint:
         vmax = float(rad(j["vmax_deg"]))
@@ -394,7 +397,8 @@ def arm_from_config(cfg: dict) -> ArmModel:
             speeds = np.linspace(0.0, 2 * vmax, CURVE_POINTS)
             if current > 0:
                 t = stepper_torque(speeds * ratio, hold, current, resistance, inductance,
-                                   drive.voltage, drive.pole_pairs)
+                                   drive.voltage, drive.pole_pairs,
+                                   field_weakening=drive.field_weakening)
             else:
                 t = np.full(CURVE_POINTS, hold)
             curve = tuple(float(x) for x in drive.torque_derate * t * ratio * eff)
@@ -428,6 +432,7 @@ def arm_from_config(cfg: dict) -> ArmModel:
             driver=str(j.get("driver", "S42D_CAN")),
             hall=None if "hall_deg" not in j else float(rad(j["hall_deg"])),
             hall_width=float(rad(j.get("hall_width_deg", 10.0))),
+            gravity_free=bool(j.get("gravity_free", False)),
         )
 
     joints = tuple(joint(j) for j in cfg["joints"])

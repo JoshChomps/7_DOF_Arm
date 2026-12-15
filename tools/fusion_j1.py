@@ -30,8 +30,9 @@ URL = "http://127.0.0.1:58846/mcp"
 PARTS, SAVE, TOOLS = [], False, ""         # filled in by __main__ before the source is sent
 
 # Fits (user parameters in every file, so a coupon result is one edit): docs/print_tolerances.md decides them.
-FITS = dict(seat_fit="0.05 mm",            # 6810 / 6804 outer ring in a printed bore
-            journal_fit="-0.05 mm",        # 6810 inner ring on a printed journal
+FITS = dict(seat_fit="0.10 mm",            # 6810 / 6804 outer ring in a printed bore (coupons, Prusa XL PETG, 11 Nov)
+            journal_fit="-0.05 mm",        # 6804 inner ring on a printed journal
+            journal_fit_6810="0.02 mm",    # 6810 inner ring on 50 mm stem (0.00 rattled on Prusa XL coupon, M8)
             pin_fit="0.05 mm",             # dowel pin in a printed hole (ring pins)
             press_fit="0 mm",              # output pins pressed into the carrier
             clear_fit="0.2 mm")            # clearance holes and pilots
@@ -189,7 +190,7 @@ def build(name, comp, design):
         ext(60.5, 62, JOIN, [(0, 0, 53.5)], name="Inner-ring step")
         # The stem stops 0.2 mm short of the ring stack (7 + 10 + 7 = 24 mm from 36.5 to 60.5): the carrier's boss
         # then lands on the lower inner ring first, and the M4s preload the rings instead of bottoming on the stem.
-        ext(36.7, 60.5, JOIN, [(0, 0, 50)], fit="journal_fit", name="6810 journal (0.2 short: preload)")
+        ext(36.7, 60.5, JOIN, [(0, 0, 50)], fit="journal_fit_6810", name="6810 journal (0.2 short: preload)")
         ext(36.7, 70, CUT, [(0, 0, 20)], name="Lightening bore")
         ext(36.7, 44.7, CUT, [(x, y, 5.6) for x, y in bolt(20, 22.5)], name="M4 carrier inserts")
         cheek = [(sx * 47, y) for sx in (-1, 1) for y in (-30, -10, 10, 30)]       # as the 19 Oct turntable

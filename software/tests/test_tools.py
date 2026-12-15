@@ -126,6 +126,88 @@ def test_wrong_planet_phase_is_detected():
     assert sp > 1.0  # half a tooth off -> large collision, so the test above is meaningful
 
 
+def test_j7_profile_shifted_planetary_eliminates_undercut_and_meshes_cleanly():
+    """M8a: P7 24/12/48 with shift_planet=+0.30 eliminates 12T planet undercut and meshes with zero interference."""
+    pytest.importorskip("manifold3d")
+    from manifold3d import CrossSection
+    gears = _load_tools_module("gears")
+    zs, zp, zr, n, m, xp = 24, 12, 48, 3, 1.0, 0.30
+    assert not gears.check_undercut(zs, zp, m, xs=0.0, xp=0.0)[0]       # unshifted 12T undercuts
+    sun_ok, pl_ok, *_ = gears.check_undercut(zs, zp, m, xs=-xp, xp=+xp)
+    assert sun_ok and pl_ok
+    sun = gears._cs(gears.gear_outline(zs, m, 20, 0.075, shift=-xp))
+    pl = gears._cs(gears.gear_outline(zp, m, 20, 0.075, shift=+xp))
+    ring = CrossSection.circle(m * zr, 256) - gears._cs(gears.ring_space_outline(zr, m, 20, 0.075, shift=+xp))
+    a = m * (zs + zp) / 2
+    for k in range(24):
+        t = 2 * math.pi / zs * k / 24
+        s = sun.rotate(math.degrees(t))
+        r = ring.rotate(math.degrees(gears.ring_phase(zp, zr) - t * zs / zr))
+        for phi, ph in gears.planet_phases(zs, zp, n):
+            p = pl.rotate(math.degrees(ph - t * zs / zp)).translate((a * math.cos(phi), a * math.sin(phi)))
+            assert (s ^ p).area() < 1e-6 and (p ^ r).area() < 1e-6
+
+
+def test_link_strength_screening_passes_all_members():
+    """M2: every printed link (including StandLeft across the NEMA23 window) stays within 15 MPa allowable."""
+    ls = _load_tools_module("link_strength")
+    rows = ls.evaluate()
+    assert any("stand left" in r["name"] for r in rows)
+    for r in rows:
+        assert r["stress"] <= ls.ALLOW, (r["name"], r["stress"])
+
+
+def test_fusion_builders_dry_run_offline():
+    """Every parametric CAD builder and sub-assembly layout runs cleanly offline with adsk stubbed."""
+    import sys
+    from unittest import mock
+
+    class _FakeBodies(dict):
+        def __getitem__(self, k):
+            return self.setdefault(k, k)
+
+    class _FakePart:
+        def __init__(self, name):
+            self.name, self.ops, self.bodies = name, 0, _FakeBodies()
+
+        def __getattr__(self, method):
+            def _fn(*a, **kw):
+                self.ops += 1
+                b = kw.get("body")
+                if b:
+                    self.bodies[b] = b
+                return f"{self.name}:{method}{self.ops}"
+            return _fn
+
+    for k in ("adsk", "adsk.core", "adsk.fusion"):
+        sys.modules.setdefault(k, mock.MagicMock())
+    gears = _load_tools_module("gears")
+    fa = _load_tools_module("fusion_arm")
+    fj7 = _load_tools_module("fusion_arm_j7")
+    fl = _load_tools_module("fusion_arm_links")
+    asm = _load_tools_module("fusion_arm_asm")
+    fj1 = _load_tools_module("fusion_j1")
+
+    for m in ("C2", "C34", "P56", "P7"):
+        for k, fn in fa.builders(m).items():
+            fp = _FakePart(f"{m}_{k}")
+            fn(fp, m)
+            assert fp.ops > 0
+        fixed, out = asm.module_layout(m, fa.cyc, fa.pg, fj7.j7, gears.planet_phases)
+        assert fixed and out
+    for name, fn in fl.all_links(fa.cyc, fa.pg, fj7.j7).items():
+        fp = _FakePart(name)
+        fn(fp)
+        assert fp.ops > 0
+    for name, fn in asm.bought_parts(fa.MOTOR, fa.CYC, fj7.J7, fa.enc, fa.cyc).items():
+        fp = _FakePart(name)
+        fn(fp)
+        assert fp.ops > 0
+    assert fj1.FITS["journal_fit_6810"] == "0.02 mm"
+    assert fa.F["journal_fit_6810"] == 0.02
+    assert fa.INSERTS == fl.INSERTS == fj7.INSERTS == dict(m3=3.9, m4=5.6, m5=6.6)
+
+
 def test_herringbone_parts_clear_in_3d():
     pytest.importorskip("manifold3d")
     gears = _load_tools_module("gears")

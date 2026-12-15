@@ -77,9 +77,9 @@ def decode_angle(data: bytes | bytearray) -> JointAngle:
                       crc_ok=bool(data[2] & 0x10), present=not data[2] & 0x80, seq=data[3])
 
 
-def open_bus(channel: str, bitrate: int = 500_000, sleep_after_open: float = 0.2,
+def open_bus(channel: str, bitrate: int = 1_000_000, sleep_after_open: float = 0.2,
              verify_timeout: float = 5.0):
-    """Open the bridge as a python-can bus (bitrate must match the MKS drivers).
+    """Open the bridge as a python-can bus (1 Mbps default; must match MKS drivers and Board C).
 
     python-can never checks the bridge's replies, so a bridge that missed the "set bitrate" and
     "open" commands looks like a silent bus. That happens for real: the ESP32-S3's USB port

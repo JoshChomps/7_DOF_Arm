@@ -95,6 +95,7 @@ class DualLoop:
 
 class ContactGuard:
     gain = 10.0                 # 1/s: observer bandwidth, the estimate follows a step in force as 1 - exp(-gain t)
+    filter_tau = 0.05           # s: 2-stage low-pass time constant on the residual (rejects MT6701 diff noise)
     margin = 0.15               # N*m over the encoder's floor k * LSB: what the model is allowed to get wrong
     debounce = 0.03             # s over the threshold before it trips (2 polls at 50 Hz, 3 at 100 Hz)
     back_off = 5.0              # 1/s: after a trip the motors give way at this rate times the push's wind-up
@@ -109,7 +110,8 @@ class ContactGuard:
         self._half_b = np.array([j.backlash for j in self.arm.joints]) / 2
         self.threshold = self.k * self.lsb + self.margin
         self.contact: dict[str, str] = {}
-        self.external = np.zeros(self.arm.n)        # N*m on each link from outside (the observer's residual)
+        self.external = np.zeros(self.arm.n)        # N*m on each link from outside (filtered observer residual)
+        self._raw = np.zeros(self.arm.n)            # unfiltered observer residual (fed back into the integral)
         self._set_payload(payload_kg)
 
     def _set_payload(self, payload_kg: float) -> None:
@@ -119,6 +121,9 @@ class ContactGuard:
         self._m.dof_armature[compliant_joints(self.arm)] = 0        # the rotor's inertia is behind the gear
         self._d = mujoco.MjData(self._m)
         self._hist, self._z, self._over = [], None, np.zeros(self.arm.n)
+        self._raw = np.zeros(self.arm.n)
+        self._filt1 = np.zeros(self.arm.n)
+        self._filt2 = np.zeros(self.arm.n)
 
     # ------------------------------------------------------------------ Backend API ----
     @property
@@ -183,11 +188,23 @@ class ContactGuard:
                 - self.gear_torque(link, motor))
 
     def observe(self, link, motor, dt: float) -> np.ndarray:
-        """One poll of the momentum observer: r = gain * (p - integral of (tau_gear + spring - bias + Mdot qd + r))."""
+        """One poll of the momentum observer: r = gain * (p - integral of (tau_gear + spring - bias + Mdot qd + r)).
+
+        The internal observer feeds back the unbiased raw residual ``_raw``; ``self.external`` is passed through a
+        two-stage exponential low-pass filter (total time constant ``filter_tau``) so high-frequency encoder noise
+        differentiated in ``(qb - qa) / dt`` cannot false-trip the guard.
+        """
         self._hist = (self._hist + [(np.asarray(link, float), np.asarray(motor, float))])[-2:]
         if len(self._hist) < 2:                     # the first poll (enable): the arm is still, p = 0
-            self.external, self._M = self.static_external(link, motor), None
-            self._z = -self.external / self.gain
+            self._raw, self._M = self.static_external(link, motor), None
+            self._z = -self._raw / self.gain
+            if self.filter_tau > 0:
+                a = dt / (self.filter_tau / 2 + dt)
+                self._filt1 = a * self._raw
+                self._filt2 = a * self._filt1
+                self.external = self._filt2.copy()
+            else:
+                self.external = self._raw.copy()
             return self.external
         (qa, ma), (qb, mb) = self._hist             # everything half a poll back, between the two readings
         q, qd = (qa + qb) / 2, (qb - qa) / dt
@@ -197,9 +214,16 @@ class ContactGuard:
         self._mj.mj_fullM(self._m, self._d, M)
         Mdot = np.zeros_like(M) if self._M is None else (M - self._M) / dt
         tau = (self.gear_torque(qa, ma) + self.gear_torque(qb, mb)) / 2 + spring_torque(self.arm, q)
-        self._z = self._z + dt * (tau - self._d.qfrc_bias + Mdot @ qd + self.external)
+        self._z = self._z + dt * (tau - self._d.qfrc_bias + Mdot @ qd + self._raw)
         self._M = M
-        self.external = self.gain * (M @ qd - self._z)
+        self._raw = self.gain * (M @ qd - self._z)
+        if self.filter_tau > 0:
+            a = dt / (self.filter_tau / 2 + dt)
+            self._filt1 = self._filt1 + a * (self._raw - self._filt1)
+            self._filt2 = self._filt2 + a * (self._filt1 - self._filt2)
+            self.external = self._filt2.copy()
+        else:
+            self.external = self._raw.copy()
         return self.external
 
     def settle(self) -> None:
@@ -215,6 +239,9 @@ class ContactGuard:
         """At rest with nothing touching: fit the payload to the residual (least squares on the guarded joints)."""
         q, m = self.read(), self.read_motor()
         g1 = (self.arm.gravity_torque(q, 1.0) - self.arm.gravity_torque(q, 0.0))[self.mask]
+        denom = float(g1 @ g1)
+        if denom < 1e-3:
+            raise ValueError("cannot tare payload at this pose: guarded joints carry no payload gravity torque")
         r = self.static_external(q, m)[self.mask]
-        self._set_payload(self.payload_kg - float(g1 @ r) / float(g1 @ g1))   # r = -(m - told) g1
+        self._set_payload(self.payload_kg - float(g1 @ r) / denom)            # r = -(m - told) g1
         return self.payload_kg

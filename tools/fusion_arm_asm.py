@@ -116,20 +116,20 @@ def module_layout(m, cyc, pg, j7, planet_phases):
     elif m == "P56":
         s = pg()
         P = "DA_P56_"
-        fixed = [(P + n, I, (0, 0, 0)) for n in ("Base", "Housing", "Sun1", "Carrier1", "Spacer")]
+        fixed = [(P + n, I, (0, 0, 0)) for n in ("Plate", "Base", "Housing", "Sun1", "Carrier1", "Spacer")]
+        out = [(P + "Carrier2", I, (0, 0, 0)), (P + "Flange", I, (0, 0, 0))]
         for k, (phi, ph) in enumerate(planet_phases(s["zs"], s["zp"], s["n"])):
             x, y = s["a"] * math.cos(phi), s["a"] * math.sin(phi)
-            for st in ("Planet1", "Planet2"):
-                fixed.append((P + st, L.rot("z", math.degrees(ph)), (x, y, 0)))
+            fixed.append((P + "Planet1", L.rot("z", math.degrees(ph)), (x, y, 0)))
+            out.append((P + "Planet2", L.rot("z", math.degrees(ph)), (x, y, 0)))   # orbits on Carrier2's cage pins
         fixed.append(("DA_P_N17_40", L.rot("y", 180), (0, 0, 0)))      # body down, shaft flat stays at +y
-        out = [(P + "Carrier2", I, (0, 0, 0)), (P + "Flange", I, (0, 0, 0))]
     else:
         s = j7()
         P = "DA_P7_"
-        fixed = [(P + n, I, (0, 0, 0)) for n in ("Base", "Housing", "Sunshaft", "Pulley80", "Spacer")]
+        fixed = [(P + n, I, (0, 0, 0)) for n in ("Plate", "Base", "Housing", "Sunshaft", "Pulley80", "Spacer")]
         for k, (phi, ph) in enumerate(planet_phases(s["zs"], s["zp"], s["n"])):
             fixed.append((P + "Planet", L.rot("z", math.degrees(ph)), (s["a"] * math.cos(phi), s["a"] * math.sin(phi), 0)))
-        fixed += [("DA_P_N17_20", I, (0, s["C"], 8)), ("DA_P_Pulley_GT16_5", I, (0, s["C"], -10)),
+        fixed += [("DA_P_N17_20", I, (0, s["C"], 11)), ("DA_P_Pulley_GT16_5", I, (0, s["C"], -10)),
                   ("DA_P_Belt_P7", I, (0, 0, 0))]
         fixed.append(("DA_P_SlipRing", I, (0, 0, 0)))            # body in link 6's arm, which rides with this group
         out = [(P + "Carrier", I, (0, 0, 0)), (P + "Flange", I, (0, 0, 0)), (P + "Sliptube", I, (0, 0, 0))]

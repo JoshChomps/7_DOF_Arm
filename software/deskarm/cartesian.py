@@ -117,7 +117,7 @@ def linear_path(arm: ArmModel, q_start: np.ndarray, T_goal: np.ndarray, *, mode:
         res = solve_ik(arm, T, q, mode=mode, locked=locked, task=task, centering=False,
                        pos_tol=1e-6, rot_tol=1e-5)
         if not res.success:
-            why = "; ".join(singularity_warnings(arm, res.q)) or "out of reach, at a joint limit or a lock"
+            why = "; ".join(singularity_warnings(arm, res.q, mode=mode, locked=locked)) or "out of reach, at a joint limit or a lock"
             raise CartesianError(f"no IK solution {s * 100:.0f}% along the line "
                                  f"(err {res.pos_err * 1000:.1f} mm): {why}")
         jump = float(np.max(np.abs(res.q - q)))

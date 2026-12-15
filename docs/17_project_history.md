@@ -152,7 +152,7 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
 - **Also 13 Oct:** Josh said to commit (`c412766`, not pushed) and to put Arduino on D:. `arduino-cli` 1.5.1 went to
   `D:\Arduino` with its data there too, and the base controller got its **first real ESP32-S3 build** (esp32 core
   3.3.12): it compiles with no warnings. A CI job now builds it for cores 2.0.17 and 3.3.12. Found on the way: Arduino IDE
-  2.3.8 was already installed on C: with core 3.3.7; moving it to D: is his call.
+  2.3.8 was already installed on C: with core 3.3.7 (the project log had said it wasn't); moving it to D: is his call.
 
 - **Later 13 Oct:** Josh said yes to moving the Arduino IDE: 2.3.10 now lives in `D:\Arduino\IDE` (official installer,
   hash and signature checked), sharing `D:\Arduino\data` with `arduino-cli`; the C: copy and 7.8 GB of C: data went.
@@ -550,7 +550,8 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
 
 ## 19 Oct (night): the jointed assemblies saved to the hub
 
-- **Asked** (Josh): "save", then finish what was started before Fusion crashed; the new designs and fixes are in the project log.
+- **Asked** (Josh): "save", then finish what was started before Fusion crashed; a fresh chat picks up the new designs
+  and the fixes from the project log.
 - **Done:** six new files in `DeskArm_Parts` ([19](19_cad_review.md) §13.8): `DeskArm_SA1_J1_Base_Turntable` (J1),
   `DeskArm_SA2_J2_Shoulder`, `DeskArm_SA3_Upper_Arm`, `DeskArm_SA4_Forearm_Elbow`, `DeskArm_SA5_Wrist_Tool` (J6) and
   `DeskArm_Arm_Assembly` (links the five; J2, J4, J5). All parts linked at their latest versions, rigid groups in
@@ -953,7 +954,7 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
     eight shell ribs**, and Fusion called the feature healthy.
   - Fixed `fusion_lib.soften()` with two guards, then re-saved the six parts they change and re-ran everything after
     them: checks, sub-assemblies, DA_ARM, display assemblies, meshes, STLs, sweeps, hole probe, slicing, masses,
-    torque budget, tests.
+    torque budget, tests (the project log §1e has the results).
   - The hole probe now skips fillet faces: 131 axes, the 5 expected unpartnered (25 Oct: 162 and 36).
 - **Learned:**
   - The face width is taken from all of a face's vertices. A big face that wraps around thin ribs looks wide even
@@ -1012,7 +1013,7 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
     were already gone; the hits left were technical ("key", "enable", "core" as in CORE One, "efficiency").
   - Rewrote the 19 Oct CAD record (docs/18 and its docs/17 entry) in plain language, keeping every dimension; removed the
     emoji from seven docs and the twin UI; toned down stock phrases in docs/02 and 10. The local agent config folder is ignored.
-  - Brought stale facts up to date in README, the project log and docs/01-16, 21, with
+  - Brought stale facts up to date in README, the project log and docs/01-16, 21 (the project log §1f has the list), with
     dated notes wherever a recorded conclusion changed rather than silent edits.
   - Recomputed every worked number in docs/14 against the code and by hand; fixed the ones that had drifted (below).
     Redrew the figures.
@@ -1100,7 +1101,7 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
   (`E_T`) and `E_R` = −x, so a forward reach still reads ψ = 0 with the elbow up. Three tests: continuous over the top,
   the reference (forward 0, J3 sign, the reading turns with J1), defined everywhere but straight down. New figure
   `sew_over_the_top.svg` and a rewritten Step 2 in [14](14_math_guide.md) §6; notes in [05](05_software_kinematics.md),
-  [11](11_controls_vision_track.md) and `PROF_QA.md`. The twin and `swivel` needed no change (the slider wraps at
+  [11](11_controls_vision_track.md). The twin and `swivel` needed no change (the slider wraps at
   ±180°). It is software only: no CAD part, dimension or assembly uses ψ.
 - **Decided** (Josh): stereographic ψ, singular straight down.
 - **Trade-off:** with J1 turned by θ, an elbow-up pose reads ψ ≈ θ; a reference that read "up" all round would need a
@@ -1159,6 +1160,246 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
 - **Unverified:** not run on hardware; the twin's interactive moves now wait ~0.4 s longer per 15 cm; the capsules
   are the 20-21 Oct ones, checked against Fusion then, not since.
 
+## 9 Nov: coupons printed, first fit result, inventory brought up to date
+
+- **Asked** (Josh): what to do with the printed coupons and what the numbers mean; whether the 40ACR-4P-24V relay was
+  ordered; whether print scaling could explain a bearing that is slightly too big; a parts list (have, still to order
+  on 11.11, unsure) with the tests needed.
+- **Done:** explained the coupon layout (`tools/coupons.py`: column header = offset in mm, row label = nominal size).
+  Found the relay in `docs/bom.csv` (E-stop row) and in `hardware/README.md` (contactor on board A, J3/J4). Brought the
+  BOM up to Josh's list of what has arrived: "In hand (Josh, 9 Nov)" notes on the bearings, inserts, belts, ESP32-S3,
+  MT6701 modules, logic analyzer, relay and fuse holders, bucks and CAN modules. The motors arrived. Items the BOM
+  says were bought but Josh's list did not mention were confirmed later the same day: the 6804s, E-stop button and
+  blade fuses are here; the CANable he believes is here (to check); the PSU has **not** arrived (Josh will use his DC bench supply meanwhile; he thinks it was
+  left for 11.11, not sure); the dowel pins were **never bought** (BOM corrected from "bought" to "need, now"; spent total USD 565 → 553), so the pin coupon test and the J2 ring pins wait for them; Josh can get calipers. The 11.11 buck and CAN-module rows are marked COVERED but kept, with quantities and prices
+  unchanged, because the price paid for the 5 bucks and 10 CAN modules is not recorded (totals still USD 1,031 core,
+  565 spent).
+- **Learned:**
+  - The coupons were printed in PETG on a **Prusa XL**, not the A1 mini that `print_tolerances.md` and docs/24 assume.
+    Fits belong to a printer, filament and slicer profile, so the XL result only applies to parts printed the same way.
+  - The 6804 seat (32 mm) fits only in the +0.15 column, the last one, so the best value may be larger. The CAD
+    assumes +0.05.
+  - The 624ZZ (4 x 13 x 5) is a different bearing from the 623 (3 x 10 x 4) the wrist uses; it cannot be tried in the
+    10 mm row. The 623 and 6802 are still on the 11.11 list, so those rows wait.
+  - A proportional scale error of the size seen on the 32 mm hole would be ~0.04 mm on a 10 mm hole, so it does not
+    explain a 10 mm hole that is more than 0.15 mm too small; that looks like a roughly constant hole shrink.
+    Not yet measured with calipers.
+- **Decided:** nothing. Which printer prints the real parts is open.
+- **Unverified:** the 6804 result's feel at the other columns, the small bearing's actual number, caliper readings of
+  the holes, everything about the 6810 and 6806 rings, pins, pegs and inserts, whether the drivers arrived and have
+  their magnets. `print_tolerances.md` is not filled in yet.
+
+## 11 Nov: tolerance coupon results (Prusa XL, PETG), PSU arrived, insert kit counted
+
+- **Asked** (Josh): how tight the bearing seats should be, what to check on the coupons, which heat-set inserts he has
+  and how to fit them; later, "just say they're 0" for the inserts.
+- **Done:** went through the 6806, 6810 and 6804 seat rings and cups, the 6804 lobe peg and the insert pockets by feel;
+  wrote the results into `docs/print_tolerances.md` (a Prusa XL PETG column, with untested rows marked); changed
+  `seat_fit` from 0.05 to 0.10 in `FITS` in `tools/fusion_arm.py` and `tools/fusion_j1.py`; noted it in docs/20.
+  Read the insert kit's label from a photo into `docs/bom.csv`. Marked the PSU as arrived.
+- **Learned** (by feel, no caliper readings):
+  - Seats: 0 is too tight on the 6806 and 6810; +0.10 and +0.15 both press in, hold and spin on the 6806, 6810 and
+    6804 (+0.15 easier). Josh chose +0.10 for all seats. Reasoning for the snugger one: the real housing walls are
+    thicker than the 4 mm test rings, and the 6804 outer ring sees a load that goes round it (a hand estimate of about
+    330 N from J2's ~16 N·m at a 50 mm pin radius, not checked).
+  - Journals: the 6806 fitted best at −0.15 and the 6810's 0 cup still rattled a hair and fell off when inverted; the
+    6804 lobe fits at −0.05 (0 is hard to get off). Josh chose −0.05 for every journal, accepted a small jiggle on the
+    6810 because the carrier screws clamp the inner ring (docs/24 assembly step 4).
+  - The first account of the 6810 and 6806 results contradicted itself (a column that was "too tight" sat between two
+    that fitted). The later, in-order account replaced it; the earlier readings are not used.
+  - Inserts: the knurled body does not go into the 4.2 / 5.6 / 6.4 pockets cold, which is expected for a heat-set
+    pocket. An early drop-in of only the smooth lead-in end was not a test of the pocket, and a first reading of it as
+    "no interference" was wrong. The kit's label gives OD 4.2 / 6 / 7 mm, so the M5 pocket is about 0.6 mm under.
+  - The kit holds M3 40, M4 25, M5 15; the CAD needs about 74, 46, 4 (docs/21 §2), so about 34 M3 and 21 M4 are short
+    unless there is another pack.
+- **Decided** (Josh): seats +0.10; journals −0.05; insert pockets stay 4.2 / 5.6 / 6.4 and are adjusted by hand if they
+  bulge; the 623 and 6802 rows are assumed from the others until those bearings arrive. **The real parts print on the
+  Prusa XL** (Josh, 11 Nov, later), so the XL coupon results apply directly. The Bambu Studio projects in `stl/plates`
+  and the A1 mini assumptions in docs/24 and `slice_parts.py` were made for the A1 mini and need re-slicing for the XL.
+- **Unverified:** no caliper readings; no heat-set insert has been installed; pins, 623 and 6802 untested; the XL
+  slicer profile, nozzle and layer height were not recorded. `FITS` is
+  changed but **no Fusion part was rebuilt and no STL re-exported**, so the saved CAD and `stl/` still have +0.05 seats.
+  The PSU arrived; the 24 V label was not read back to me. The insert lengths are not matched to the CAD's pocket depths.
+- **Later the same night (Josh: "fusion is open, go ahead and correct it"):** the C2 (J2) module rebuilt at +0.10 seats
+  with `fusion_run.py build C2 <part> --save` (housing, cover, disc, discB, carrier, enccap), and the 40T pulley's
+  3.4 mm grub hole (found 26 Oct) replaced by a 3.4 clearance plus a Ø4.2 pocket 7 mm deep from the tooth tips for an
+  M3 × 6 heat-set insert, its top 1 mm below the teeth. Checked: `check C2 0 mates` clear and all ok (seat radial gaps
+  now 0.05); `DA_SA_C2` clear and saved; `DA_ARM` rebuilt and saved, zero pose clear, J2 +120 clear, J2 −120 only the
+  known keep-out hit (1399 mm³); the seven STLs re-exported, the seats measured in them (65.10, 32.10, 24.10, 12.10)
+  and `mesh_audit` closed on all ten C2 files. Not done: the display assemblies and twin meshes (the change is inside
+  the parts), `cad_masses` (volumes change by well under 1 cm³), the Bambu plates.
+- **12 Nov, 00:00-00:15 (Josh: "rebuild them, but ensure the same principles ... don't make it unprintable"):** the
+  rest rebuilt at +0.10. C34: `check C34 0 mates` 44 ok, clear; housing, cover, both discs, carrier, encoder cap and
+  pulley (with the new insert pocket) saved; `DA_SA_C34` clear. J1: base dry-run first, 533.9 cm³ against 534.0 (the
+  ribs the fillets once ate are intact), then base (v10) and disc (v3) saved; `fusion_j1_check.py` clear at 0, 7, 45,
+  90, 180°; SA1 refreshed. P56 (housing, both planets) and P7 (base, housing): checks 28 and 32 ok as before;
+  `DA_SA_P56`, `DA_SA_P7` clear. `DA_ARM` rebuilt: zero pose and every joint at its limits clear except the known J2 −120
+  keep-out hit; `sweep holes` 131 axes, 5 expected. STLs re-exported (J1's two by a one-off export script, as on 26 Oct).
+  Printability, old against new STL with `mesh_audit`: all closed; volumes within 0.1 cm³ (the seats); walls, sharp
+  edges, overhang and bed contact unchanged, so the edge treatment survived. The C2 housing against the committed
+  21 Oct STL: 396.26 → 395.54 cm³ (the edge treatment's 0.64 plus the seats).
+- **Learned:** the P56 housing's "thin walls" (5th percentile 1.47 mm) are mostly the ring gear's teeth. A real thin
+  spot: the four M3 base inserts (Ø4.2 at R31.8 in a Ø72 housing) leave ~2.1 mm outside each, and heat-setting can
+  bulge it. Reported, not changed (a design change for Josh).
+- **12 Nov, later (Josh: "thicken it if it makes sense to, given that it'll add more mass"):** weighed: a Ø76
+  housing adds ~30 cm³ (~27 g each, 54 g at the wrist, where J5 is already thinnest at 1.18); moving the inserts inward
+  has no room (2.45 mm to the ring gear). Chose four local Ø11 bosses (+0.5 cm³). The first version was added after the
+  ring gear cut and filled part of the tooth space: `check P56` found planet 1 in it (6.78 mm³), so the bosses now go
+  in before the cut. **Paused by Josh before the re-check finished; nothing saved** (the project log §1i lists the steps left).
+
+## 12 Nov (later): the P56 insert bosses finished
+
+- **Asked** (Josh): find where the Fusion work stopped and finish it; another reviewer will cross-check afterwards.
+- **Done:** the paused step from the project log §1i, with the builder as it stood (bosses before the ring gear cut).
+  `check P56 0 mates`: clear, 28 ok, the same contacts and gaps as before (planet-to-ring 0.034, carrier-to-housing
+  0.999). `check P56 13`: clear. `build P56 housing --save` (152.6 cm³ in Fusion; the edge pass chamfered the 8 bed
+  edges as before), `sa P56 --save` (clear), `arm --save` (zero pose clear). `DA_ARM` swept: J3 ±170, J4 ±120, J5 ±180
+  and ±90, J6 ±120, J7 90 and 180, and the pairs J5 ±90 + J6 ±120, J4 120 + J6 −120, J6 ±120 + J7 ±90, all clear.
+  `sweep stl DA_P56_Housing` re-exported.
+- **Checked in the STL** (old against new, `mesh_audit`): closed, no open or non-manifold edges; 152.1 → 152.4 cm³;
+  box unchanged (88 × 88 × 64); sharp edges 5.8% and overhang 5.6 → 5.7%; wall 5th percentile 1.47 → 1.58 mm, minimum
+  1.02 unchanged (the ring gear's teeth). The bosses are there: material to R 37.28 between z 5 and 16, against R 36
+  before, so ~3.4 mm outside each Ø4.2 insert (edge at R 33.9). They stand on the bed face (z 5, +27 mm²); their
+  tops face up, so nothing new overhangs.
+- **Not done:** the twin meshes (`software/deskarm/data/meshes`) and display assemblies still show the housing
+  without bosses (1.3 mm bumps); `cad_masses` not re-run (+0.3 cm³ per housing, about 0.3 g); docs/22's slicer
+  grams and hours are from before; `stl/plates` (A1 mini) stays stale as before. No insert has been heat-set, so
+  whether 3.4 mm is enough is not known.
+
+## 12 Nov (evening): QA review of the electronics, physics and CAD
+
+- **Asked** (Josh): a cross-review after the rebuild: does the electronics and system design make sense, are the
+  kinematics and physics limits solid, is the housing design logical and printable, with no overlapping holes or
+  features too close to an edge. Fusion was open.
+- **Done:** [docs/25](25_qa_review.md). Netlists of boards A-C exported with `kicad-cli` and read net by net; the
+  torque budget, link screening and the 204 tests re-run; J2's static torque, belt lengths, tooth counts and the
+  planetary tooth stress checked by hand; every pair of holes in `tools/cad_holes.json` and every STL screened for
+  overlaps and thin walls; `sweep holes` and a limit sweep re-run in Fusion (as expected: 131 axes, 5 known, J2 −120
+  the known keep-out hit). Nothing in the CAD, `arm.toml` or the boards was changed.
+- **Learned:**
+  - Three hole defects are in the exported STLs: the tool receiver's ball seats and magnet pockets break into its M5
+    counterbores (2 of 3 each); the J7 flange's M5 insert pockets break into its M3 counterbores (2 of 4); link 2's
+    M4 insert under J3's −x tab has 0.2 mm of wall. The first two have one cause: a three-fold pattern beside a
+    four-fold one is never more than 15° apart somewhere.
+  - The interference and hole-probe checks could not see these: they compare parts with each other, not holes within
+    one part.
+  - The cycloid output pins are cantilevered from 9 mm sockets. A hand estimate gives ~78 MPa at J2's torque limit
+    and ~30 MPa holding the arm; PETG yields near 50. The gearbox internals had not been screened (docs/21 §6).
+  - Board A's four fused motor branches do not match the single daisy-chained bus in docs/04, 16 and 21.
+  - Board C's TVS is a one-way part on a two-way symbol.
+- **Decided:** nothing; the fixes are Josh's (docs/25 §5 suggests an order).
+- **Unverified:** the pin-socket and shaft numbers are hand estimates; the Q3 gate threshold and the hall switch
+  supply were not read from datasheets or measured; nothing was printed or powered.
+
+## 12 Nov (night): the three hole defects fixed in the CAD
+
+- **Asked** (Josh): fix them, and note anything the BOM needs.
+- **Done:** docs/25 §6. Three M5 on the tool flange instead of four, the flange's M3 turned 30°, the pogo pins
+  regrouped as three pairs, the tool plate's pads as slots; one tab of the J3/J4 housing changed to an M3 at R 49.75
+  with link 2 and link 3 following. Module checks, gripper check, sub-assemblies, `DA_ARM` and the joint sweeps all
+  clear; seven parts, two sub-assemblies and `DA_ARM` saved. BOM notes and docs/06, 09, 20, 21 updated.
+- **Learned:**
+  - A three-fold and a four-fold hole pattern on one small part cannot be kept apart by turning one of them; the
+    pattern count has to match.
+  - Moving the screws moved the problem to the pogo pins, and the first idea for those (two groups under the M3
+    counterbores) would have put pins over screw heads. Each move needed all the patterns re-checked together.
+  - Link 2 has 8.5 mm of plastic at the −x tab, so no M4 insert fits there; only the screw size could change.
+- **Decided** (Josh): fix all three; the ISO 9409-1 four-screw pattern is given up for three M5.
+- **Then** (Josh reopened Fusion): the seven STLs re-exported and screened. The screen showed link 2's 0.20 mm wall
+  still there: the M3 had gone on the housing's 180° tab, but J3 is mounted turned 180°, so the tab over the side
+  plate is the housing's 0°. Corrected, the housing, link 2 and link 3 rebuilt and saved, checks and sweeps re-run
+  clear, STLs exported again: 2.17 mm beside the insert. Hole probe 124 axes, 11 without a partner (the old 5 and the
+  six pogo pins); `cad_bom.py`: M3 insert 78, M4 45, M5 3.
+- **Learned, again:** a check that passes is not the check that was needed. The interference and hole-alignment
+  checks could not see a wall inside one part; only measuring the exported STL did.
+- **Unverified:** nothing printed; the twin meshes, display assemblies and `stl/plates` are not refreshed; the
+  flange's M3 counterbores are still 0.25 mm from its bore; `cad_bom.py`'s 4 mm pin line is not usable.
+
+## 12 Nov (late): CAD tidy-up and a last check
+
+- **Asked** (Josh): the CAD should be done; refresh what was stale, fix and tidy the last things with a check, without
+  being exhaustive (a home project; screws and inserts get fitted by hand).
+- **Done:** docs/25 §6, "Tidy-up". Display assemblies and twin meshes regenerated (twin against Fusion: 0.000 mm on
+  every link at a test pose). The J7 flange's M3 circle moved to R 11.25 with Ø6.0 counterbores. Remaining joint
+  limits swept clear, hole probe unchanged (124 / 11), all 52 STLs closed and re-screened. Insert pocket depths read
+  from the hole dump and matched to the kit's lengths; the split to buy is in `docs/bom.csv`.
+- **Decided** (Josh): the CAD is finished for now; screw lengths and tool access are left to assembly.
+- **Unverified:** nothing printed. The twin meshes predate the 0.25 mm screw move. `stl/plates` is stale.
+
+## 19-20 Nov: deep feasibility audit, cross-discipline fixes, and Fusion rebuild
+
+- **Asked** (Josh): run a full feasibility, logic, math, mechanical, electrical, and control audit across the whole
+  project, then fix everything actionable, rebuild and verify in Fusion 360, and record the changes for a second
+  reviewer.
+- **Done** (full breakdown and reviewer verification sheet in [docs/25](25_qa_review.md) §7):
+  - **Mechanical CAD (`tools/fusion_arm*.py`, `tools/fusion_j1.py`, `tools/gears.py`, `tools/link_strength.py`):**
+    - **M1 (tool changer):** added 3× radial M4 clamp ears (`R = 34.5`, `0°/120°/240°`) to `DA_T_Receiver`
+      (counterbored flush above `z = 649` so M4×12 SHCS heads clear both the J7 flange and J7 motor top across ±180°)
+      and `DA_T_ToolPlate` (rear-retained M4 inserts) — the three 6×3 magnets alone could not hold the ~1.65 N·m
+      dynamic payload moment.
+    - **M2 (link strength & stiffness):** added `StandLeft` across the NEMA23 window (was unscreened at ~29.4 MPa)
+      and converted `StandLeft`, `Link2`, `Link3`, `Forearm`, `Link5`, and `Link6` to ribbed C-channels with exact
+      parallel-axis stress and TCP droop screening (`link_strength.py`: all 9 sections pass at `3.2–12.1 MPa ≤ 15 MPa`;
+      stretched 1 kg structural droop `7.78 mm`).
+    - **M3 (P56 pin cages):** converted `DA_P56_Carrier1` and `DA_P56_Carrier2` to monolithic double-sided pin cages
+      (`3×16` and `3×22` pins in double shear; Stage-2 PETG socket stress `~139 → 8.1 MPa`).
+    - **M4 (C2 shaft):** enlarged `DA_C2_Shaft` bore to `Ø12 + press_fit` for a press-fit Ø12×1 mm steel reinforcement
+      tube (drops PETG neck bending stress `25.3 → 0.74 MPa`; Ø10 ID clears the Ø6 encoder rod).
+    - **M6 (gripper):** replaced radial `693ZZ` + unprintable 0.5 mm wall spacer with an `F3-8M` axial thrust bearing
+      (`3×8×3.5 mm`, >500 N axial), thickened PETG thrust lip (`2.4 mm`), `18×16` sleeve with open `±x` wrench windows
+      for `Jam nut 1`, and a flush bottom N20 retaining strap (2× M2 CSK screws) so the Ø12 mm N20 cannot drop through
+      the tool plate's Ø15 bore.
+    - **M7 (thermal & P7 retention):** added D39 3 mm aluminium motor plates `DA_P56_Plate` and `DA_P7_Plate`
+      (`DA_P7_Base` flagged ASA); thickened `DA_P7_Sunshaft` pulley journal (`Ø19.6 / Ø14.0`, 2.0 mm wall at D-flat)
+      with an axial capture dimple + radial M3 set-screw insert in `DA_P7_Pulley80` (with 0.3 mm top hub-step relief).
+    - **M8 (gears, fits & envelopes):** added ISO 21771 profile shift (`shift_planet = +0.30`, `xs = -0.30`,
+      `xr = +0.30`) on P7 24/12/48 (eliminates 12T planet undercut; `0.000 mm²` overlap in `manifold3d`), added
+      `journal_fit_6810 = +0.02 mm` on C2/C34/J1 6810 stems, standardized LUKAISEN `INSERTS = 3.9 / 5.6 / 6.6 mm`,
+      and fixed swapped Board A/B labels and heights in `DA_B_Spaces`.
+  - **Software, controls & dynamics (`software/deskarm/`, `tools/torque_budget.py`):**
+    - `arm.toml` set to `[counterbalance] stiffness = 0` (D41) and `gravity_free = true` on `J1`/`J7`.
+    - `startup.start_angles()` trusts saved angles only when `jt.hall is not None and jt.gravity_free`.
+    - `CanBackend` adds springless static gravity wind-up compensation at startup, same-ID CAN 2.0B reply pacing
+      (`_wait_replies`), staggered `STALLED`/`IO` polling, and stationary `F5` keepalive throttling.
+    - `ContactGuard` adds a 2-stage residual low-pass filter (`filter_tau = 0.05 s`) eliminating `0.05°` RMS MT6701
+      false trips (0/500 vs 125/500) and guards `tare()` against near-zero payload lever arms (`denom < 1e-3`).
+    - `encoders.py` adds link-angle Gauss-Newton refinement in `fit()`, optional `flank_step`, and collision-trimmed
+      bounds in `sweep()`.
+    - `ik.py` / `cartesian.py` / `twin.py` / `elbow.py` / `topp.py` fix mode/lock-aware singularity warnings,
+      deterministic psi ordering and restored 6-DOF fallback in `solve_ik()`, `q2 = 0/pi` yaw splitting, running
+      per-`psi` DP branch references, and cell-end speed torque lookup.
+    - `motor.py` / `kinematics.py` / `torque_budget.py` add standard quadrature FOC ($i_d = 0$, `field_weakening=False`)
+      sensitivity reporting (`safe vmax`: J2 44, J3 70, J4 72 °/s if MKS `SR_vFOC` lacks field weakening).
+  - **Firmware, CAN, KiCad & BOM (`firmware/`, `hardware/`, `docs/bom.csv`):**
+    - Default CAN bitrate raised to **1 Mbps** (`bridge.py`, `joint_encoder`); Board C period lowered to **10 ms (100 Hz)**;
+      `base_controller` gains a 2048-byte USB TX ring buffer with a 64-byte priority reserve for `0x7F0` E-stop frames.
+    - Board C `D2` → bidirectional `Diode:SMAJ36CA`; Board A `Q3` → logic-level `AO3422` ($R_{DS(\text{on})} \le 150\text{ m}\Omega$ at 2.5 V).
+    - Reconciled Board A fused XT30 outputs (`J5` J1+J2 10 A, `J6` moving arm trunk J3–J7 10 A, `J7` spare, `J8` aux/Board C 3 A).
+    - Updated `hardware/bom_order1.csv` and `docs/bom.csv` (~US$1,180 core / ~1,298 w/ 10% contingency).
+- **Checked (Fusion 360 + local suites):**
+  - Fusion in-memory checks: `C2` 39/39 ok, `C34` 44/44 ok, `P56` 28/28 clear, `P7` 34/34 clear, `gripcheck` clear at 6/40/80 mm.
+  - Saved all modified parts, new `DA_P56_Plate`/`DA_P7_Plate`, `DeskArm_J1_Turntable_Spindle v6`, all 4 sub-assemblies
+    (`interference: clear`), `DA_ARM` (`137 occurrences, 21 rigid joints, zero pose: clear`), `DA_ARM_Print` (87 parts),
+    and `DA_ARM_Display` (116 parts).
+  - Full 15-pose sweeps caught and resolved three real assembly issues during the rebuild (P56 carrier lower ring
+    split body before moving pillars first; StandLeft flange top `z = 162 → 154` & Link2 web `10 → 8 mm` for C2/C34
+    clearance; Link5 arm rib `x = -32 → -44` for J6 ±120° Link6 clearance; P56 `Planet2` moved to `out` group). Final
+    sweeps clear on all external parts (only expected `J2 -120°` keep-out hit on `DA_B_Spaces`). Hole coaxiality probe:
+    134 axes, all 10 new tool-changer and gripper-strap holes partnered coaxially (11 expected unpartnered). FK match:
+    `[-13.68, -28.0, 608.02]`.
+  - Exported all 30 changed `stl/da/*.stl` + `stl/j1/J1_turntable.stl` (**31/31 watertight/closed, 0 open or
+    non-manifold edges**) and refreshed all 32 simulator meshes in `software/deskarm/data/meshes/`.
+  - Local verification: `pytest` **214 passed, 3 skipped, 0 failed**; C++ firmware host tests + Arduino 2.x/3.x builds
+    pass (`-Wall -Wextra -Werror`); KiCad 10 ERC **0 errors, 0 warnings** on Boards A, B, and C; 430 markdown links, 0 broken.
+- **Learned:**
+  - Extruding a disconnected ring with `op=JOIN` in Fusion silently creates a second body (`Body3`) instead of failing;
+    always extrude connecting pillars before the mating ring and check body count in `L.report()`.
+  - Full multi-pose interference sweeps in Fusion immediately catch subtle 3D envelope overlaps (`StandLeft`, `Link2`,
+    `Link5` at `J6 ±120°`) that static 2D cross-section checks miss.
+- **Unverified / remaining:** KiCad PCB routing for Boards A, B, and C; physical bench tests (NEMA23 rear shaft,
+  SERVO42D `IN_1` voltage, `i_d = 0` torque-vs-rpm, LUKAISEN insert coupon heat-test, E-stop regen check); real print
+  weights in `arm.toml` (`cad_masses.py` delta is only +91 g total, 9.77 → 9.86 kg).
+
 ## Corrections: earlier conclusions that turned out wrong
 
 | Found | Earlier claim | What is true | Where fixed |
@@ -1172,7 +1413,7 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
 | 12 Oct | A 1:1 belt pickup reads J1-J4 | 1:1 needs equal pulleys, as big as the joint output; use a through-rod or a small tube instead | [16](16_packaging_and_routing.md) §3.6 |
 | 12 Oct | J5/J6 read "on-axis at the far end" | No stationary part reaches that end; decide in the wrist CAD | [16](16_packaging_and_routing.md) §3.6 |
 | 12 Oct | A wrong motor-turn count shows up as a large residual \|θ − θc\| | It doesn't: the residual stays small; only the coarse error budget protects | [16](16_packaging_and_routing.md) §3.3, [14](14_math_guide.md) §16 |
-| 13 Oct | The Arduino IDE is not installed on this machine | 2.3.8 was installed on C: with esp32 core 3.3.7 | the project log §3, §7 |
+| 13 Oct | The Arduino IDE is not installed on this machine | 2.3.8 was installed on C: with esp32 core 3.3.7 | project log §3, §7 |
 | 13 Oct | Set each driver's Dir so positive counts turn the joint positive (software README) | Dir only works on the pulse interface; over CAN the sign is `motor_sign` in `arm.toml` | software README, `backends.py` |
 | 14 Oct | docs/14's equations "render on GitHub" | GitHub's Markdown strips `\\` and `\,` before drawing math: every matrix showed as one row (33 of 44 display equations broken) | docs/14 rewritten; `test_math_survives_github_markdown` |
 | 14 Oct | docs/14 §9: the TOPP example equals the trapezoid time $d/v+v/a$ | 40° at 90°/s and 180°/s² never reaches full speed: the optimum is the triangle $2\sqrt{d/a}$ = 0.943 s (a loose tolerance hid it) | docs/14 §9 |
@@ -1214,7 +1455,7 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
 | 20 Oct | ~60 Ø5 pins in the BOM; printed PETG at 0.8 g/cm³ | ~100 Ø5 pins; the slicer gives ~0.9 g/cm³ for the housings | `docs/bom.csv`, [21](21_checks_and_review.md) §2-4 |
 | 20 Oct | The worst gravity pose is on the −90 / 0 / +90° grid (`torque_budget.py`) | Only while every lump sits on the centreline; the CAD's off-centre actuators put it between, up to 4% worse | `torque_budget.py`, [20](20_cad_full_arm.md) §9 |
 | 26 Oct | The 25 Oct fillet pass changed volumes by under 1% and left every mating face alone | It swallowed the J1 base's eight shell ribs (−33 cm³, 6%), took 0.4-0.5 cm³ from the stand and forearm, and rounded edges on small holes on the cycloid housings and fingers; re-saved with two guards | `fusion_lib.soften`, [22](22_print_readiness.md) §5a |
-| 26 Oct | The J1 base with fillets is v5 | v5 was the 20 Oct rebuild; the 25 Oct fillet save was v6, and the final fixed one is v9 (v7 and v8 were the morning fixes) | the project log §1e |
+| 26 Oct | The J1 base with fillets is v5 | v5 was the 20 Oct rebuild; the 25 Oct fillet save was v6, and the final fixed one is v9 (v7 and v8 were the morning fixes) | project log §1e |
 | 26 Oct | The 26 Oct morning fix (two guards) left the fillet pass sound | Protection by name still failed on faces touching the bed chamfer, downward edges printed as overhang, and the gripper carrier lost its bed contact; three more fixes the same day | `fusion_lib.soften`, [22](22_print_readiness.md) §5a |
 | 26 Oct | docs/14 §2-§3: home TCP (0.350, 0, 0.244), J2 column (0.035, 0, −0.350), 3.43 N·m; the §2 example's comment 0.165 | Those used the 0.080 m TCP (and the comment the 130 mm shoulder); with 0.110 m and 209 mm: (0.365, 0, 0.218), (0.0086, 0, −0.365), 3.58 N·m | [14](14_math_guide.md) §2-§3 |
 | 26 Oct | LDO 60 mm motor: corner ~350 rpm, ~31 W (docs/03) | From the listing's 2.1 Ω, 4.1 mH; `arm.toml` has the drawing's 2.0 Ω, 3.3 mH, which give ~370 rpm and ~37 W (the budget already used them) | [03](03_actuators_gearboxes.md) §1b |
@@ -1226,3 +1467,12 @@ Commits `92f8656`, `e7896ae` and a one-line follow-up recording the CI result.
 | 26 Oct | The C2 flange is printable as built (docs/22 §1 wall table, min 0.23 mm, no note) | Its M4 carrier insert pockets sat 0.18 mm from the 6810 journal; moved to R19 | `tools/fusion_arm.py`, [24](24_first_prints_and_j2_bench.md) §5 |
 | 26 Oct | docs/14 §6: ψ from projected +z, "if the arm is vertical the code uses +x" | That keeps it defined but not continuous: ψ flipped 180° when the wrist passed over the shoulder (J2 ≈ −29° with the elbow at 60°); now the stereographic angle | `ik.py`, [14](14_math_guide.md) §6 |
 | 26 Oct | D36-D42 (docs/09) and the 5 V rail choice (hardware README) were delegated to the coding agent | Josh decided them; the records were corrected | [09](09_decisions_open_questions.md), [hardware](../hardware/README.md) |
+| 9 Nov | docs/bom.csv: dowel pins Ø6 x 30 + Ø4 x 20 "Bought 8 Oct on AliExpress" (USD 565 spent) | Josh never bought them; status is now need, spent USD 553. The PSU row ("bought on Amazon.ca, 7 Oct") is also unconfirmed: it has not arrived | `docs/bom.csv`, [07](07_bom_budget_sourcing.md) |
+| 19 Nov | All printed links pass beam screening (`≤ 12.2 MPa`, docs/21 §6) | `DA_L_StandLeft` across the NEMA23 motor window had been omitted from `link_strength.py` (~29.4 MPa unribbed); converted all 6 structural links to ribbed C-channels (`3.2–12.1 MPa`) | `fusion_arm_links.py`, `link_strength.py`, [25](25_qa_review.md) §7 |
+| 19 Nov | Three 6×3 mm magnets hold the tool changer under 1 kg payload | Dynamic moment reaches ~1.65 N·m (exceeds magnetic holding moment); added 3× radial M4 mechanical clamp ears on `Receiver` and `ToolPlate` | `fusion_arm_links.py`, [25](25_qa_review.md) §7 |
+| 19 Nov | P56 cantilevered 3 mm planet pins, C2 printed input shaft, and P7 12T planets are adequate as drawn | Stage-2 cantilevered PETG sockets reached ~139 MPa (fixed via double-sided cages, ~8.1 MPa); C2 shaft neck ~25 MPa (fixed via Ø12×1 steel tube bore); P7 12T planet undercut (fixed via `+0.30` profile shift) | `fusion_arm.py`, `fusion_arm_j7.py`, `gears.py`, [25](25_qa_review.md) §7 |
+| 19 Nov | Gripper 693ZZ radial bearing + 0.5 mm printed spacer carry ~64 N axial grip load, and ToolPlate retains the N20 | Radial 693ZZ is overloaded axially, 0.5 mm wall won't print, and N20 (Ø12) drops through ToolPlate's Ø15 bore; replaced with `F3-8M` axial thrust bearing, open wrench window, 2.4 mm lip, and flush bottom retaining strap | `fusion_arm_links.py`, `docs/bom.csv`, [25](25_qa_review.md) §7 |
+| 19 Nov | `startup.start_angles()` safely trusts saved angles on any joint with a hall switch | Under D42 (halls on all 7 joints), gravity-loaded hall-only `J5`/`J6` could sag unpowered and boot one turn off; gated trust on `jt.gravity_free` (`J1`/`J7` only) | `startup.py`, `arm.toml`, [25](25_qa_review.md) §7 |
+| 19 Nov | `ContactGuard` handles MT6701 readings with no residual filter | `0.05°` RMS magnetic noise scales to ~0.52 N·m RMS on J2 and false-trips 125/500 polls; added 2-stage EMA (`filter_tau = 0.05 s`) on `external` (0/500 false trips) | `control.py`, [14](14_math_guide.md) §20, [25](25_qa_review.md) §7 |
+| 19 Nov | Board A `Q3` (`DMN6075S`) and Board C `D2` (`SMAJ36A`) are ready for PCBA | `DMN6075S` lacks a 2.5–3.3 V $R_{DS(\text{on})}$ spec (swapped to `AO3422`); `SMAJ36A` was unidirectional on a bidirectional symbol (swapped to `SMAJ36CA`) | `hardware/`, `hardware/bom_order1.csv`, [25](25_qa_review.md) §7 |
+| 19 Nov | Stepper torque curve (`motor.py`) assumes ideal field weakening at high speed | If MKS `SR_vFOC` runs quadrature FOC ($i_d = 0$), high-speed torque drops on J2–J4; added `field_weakening` sensitivity table (`safe vmax`: J2 44, J3 70, J4 72 °/s) for bench gating | `motor.py`, `torque_budget.py`, [01](01_requirements.md), [25](25_qa_review.md) §7 |

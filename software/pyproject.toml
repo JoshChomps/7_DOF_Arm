@@ -15,7 +15,7 @@ twin = ["viser>=1.0", "yourdfpy>=0.0.56"]
 sim = ["mujoco>=3.1"]
 hw = ["python-can>=4.3", "pyserial>=3.5"]
 dev = ["pytest>=8"]
-tools = ["manifold3d>=3.0"]
+tools = ["manifold3d>=3.0,<4"]  # 4.0 renamed circular_segments
 
 [project.scripts]
 deskarm-twin = "deskarm.twin:main"

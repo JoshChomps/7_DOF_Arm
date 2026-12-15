@@ -6768,7 +6768,7 @@
 				)
 			)
 		)
-		(property "Value" "DMN6075S"
+		(property "Value" "AO3422"
 			(at 290.5663 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6791,7 +6791,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/assets/Datasheets/DMN6075S.pdf"
+		(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3422.pdf"
 			(at 285.75 49.53 0)
 			(hide yes)
 			(show_name no)

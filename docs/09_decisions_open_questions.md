@@ -29,7 +29,7 @@
 | D2 | 09-30 | Closed-loop steppers on CAN (MKS SERVO42D/57D) for all 7 joints | Proposed | Critical path. See [10](10_drivers_and_custom_pcbs.md) |
 | D3 | 10-01 | Cycloidal J1 (25:1); **J2, J3, J4 = 2:1 belt + 24:1 cycloid (48:1)**, J3 + J4 sharing one actuator design; planetary J5-J7 with **J5 + J6 sharing one ~20:1 design**. To be confirmed by the bench | Proposed (rev. 2) | Faze4-proven layout; ratios from the mass audit (D21) |
 | D4 | 09-30 | 24 V + CAN, 4 wires through hollow joints | Accepted | |
-| D5 | 09-30 | ISO 9409-1-31.5-4-M5 flange + kinematic coupling + 6-pin pogo | Proposed | |
+| D5 | 09-30 | ISO 9409-1-31.5-4-M5 flange + kinematic coupling + 6-pin pogo | Proposed | 12 Nov: three M5 on the same circle instead of four, pogo pins as three pairs ([25](25_qa_review.md) §6) |
 | D6 | 10-01 | Gripper order: 3-prong → octopus → hand (after April). The tool board supports the hand's servo bus from rev B | Accepted | |
 | D7 | 10-01 | **Fully printed**. Big parts one-piece on the CORE One L, small parts on the A1 mini, split-plane fallback in CAD, PLA prototypes at the makerspace | **Accepted** | 60×60 mm PETG link ≈ 25×25 mm Al tube stiffness |
 | D8 | 09-30 | Buy joint drivers, design support boards. Custom FOC driver = controls side project | Proposed | |

@@ -27,7 +27,7 @@ from deskarm import load_arm  # noqa: E402
 from deskarm.collision import capsules  # noqa: E402
 from deskarm.counterbalance import spring_torque  # noqa: E402
 from deskarm.ik import analytic_ik_7dof, swivel, swivel_angle  # noqa: E402
-from deskarm.kinematics import G, load_config  # noqa: E402
+from deskarm.kinematics import Counterbalance, G, load_config  # noqa: E402
 from deskarm.motor import stepper_torque  # noqa: E402
 from deskarm.trajectory import DoubleS, TrapezoidalTrajectory  # noqa: E402
 
@@ -469,8 +469,9 @@ def fig_mass(arm):
 
 
 def fig_counterbalance(arm):
-    cb = arm.counterbalance
+    cb = arm.counterbalance or Counterbalance(1, 0.07, 0.098, 1499.0)
     a, b = cb.anchor_height, cb.attach_distance
+    spring_arm = replace(arm, counterbalance=cb)
     th = math.radians(60)
     sk = Sketch((-0.30, 0.42), (-0.07, 0.26), w=620)
     S, A = (0.0, 0.0), (0.0, a)
@@ -497,7 +498,7 @@ def fig_counterbalance(arm):
     def grav(payload):
         return np.array([bare.gravity_torque(np.deg2rad([0, x, 0, 0, 0, 0, 0]), payload)[1] for x in ang])
 
-    spring = np.array([spring_torque(arm, np.deg2rad([0, x, 0, 0, 0, 0, 0]))[1] for x in ang])
+    spring = np.array([spring_torque(spring_arm, np.deg2rad([0, x, 0, 0, 0, 0, 0]))[1] for x in ang])
     p = Plot((-120, 120), (-20, 20), "J2 angle from vertical (deg), arm straight", "torque the J2 motor must supply (N m)",
              f"J2 with a straight arm: gravity, and what is left with the spring (k = {cb.stiffness:.0f} N/m)")
     p.curve(ang, grav(1.0), RED, "no spring, 1 kg payload")

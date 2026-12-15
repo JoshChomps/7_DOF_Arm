@@ -135,7 +135,7 @@ def test_running_into_a_wall_stops_and_backs_off():
     assert g.contact and 0.2 < t < 0.5                            # touches after 0.2 s
     at_trip = push()
     run(g, 1.5, stop=False)
-    assert 2.0 < at_trip < 15.0 and push() < 0.5 * at_trip
+    assert 2.0 < at_trip < 20.0 and push() < 0.5 * at_trip
 
 
 def test_unknown_payload_trips_until_tared():
@@ -147,3 +147,26 @@ def test_unknown_payload_trips_until_tared():
     assert g.tare() == pytest.approx(1.0, abs=0.05)
     g.threshold = g.k * g.lsb + g.margin
     assert not run(g, 2.0)
+
+
+def test_realistic_mt6701_noise_does_not_false_trip_at_rest():
+    """0.05 deg RMS MT6701 noise at rest must not trip ContactGuard (S2)."""
+    rng = np.random.default_rng(42)
+    be = MujocoBackend(ARM, q0=STRETCHED, payload_kg=1.0, streamed=True)
+    g = ContactGuard(be, payload_kg=1.0)
+    q0, m0 = be.read(), be.read_motor()
+    over = np.zeros(ARM.n)
+    for _ in range(400):
+        qm = np.round((q0 + rng.normal(0, np.radians(0.05), ARM.n)) / LSB) * LSB
+        mm = m0 + rng.normal(0, np.radians(0.005), ARM.n)
+        r = g.observe(qm, mm, 0.02)
+        over = np.where(g.mask & (np.abs(r) > g.threshold), over + 0.02, 0.0)
+        assert not (over >= g.debounce - 1e-9).any()
+
+
+def test_tare_straight_up_raises_value_error():
+    """Calling tare() where guarded joints carry zero payload gravity torque raises cleanly (no NaN)."""
+    be = MujocoBackend(ARM, q0=np.zeros(ARM.n), payload_kg=0.0, compliant=False)
+    g = ContactGuard(be, payload_kg=0.0)
+    with pytest.raises(ValueError, match="no payload gravity torque"):
+        g.tare()

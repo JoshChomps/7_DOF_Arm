@@ -170,34 +170,6 @@
 "top": "DeskArm_SA1_J1_Base_Turntable",
 "top_z": 0.0,
 "group": "J1 base",
-"part": "DeskArm_J1_Cycloid_Disc",
-"body": "J1_Cycloid_Disc",
-"volume": 22.105,
-"com": [
-1.2,
--0.0,
-11.0
-],
-"k2": 570.7
-},
-{
-"top": "DeskArm_SA1_J1_Base_Turntable",
-"top_z": 0.0,
-"group": "J1 base",
-"part": "DeskArm_J1_Cycloid_Disc",
-"body": "J1_Cycloid_Disc",
-"volume": 22.105,
-"com": [
--1.2,
-0.0,
-19.0
-],
-"k2": 570.7
-},
-{
-"top": "DeskArm_SA1_J1_Base_Turntable",
-"top_z": 0.0,
-"group": "J1 base",
 "part": "DeskArm_J1_Eccentric_Cam",
 "body": "J1_Cam_Lower",
 "volume": 3.343,
@@ -226,15 +198,43 @@
 "top": "DeskArm_SA1_J1_Base_Turntable",
 "top_z": 0.0,
 "group": "J1 base",
+"part": "DeskArm_J1_Cycloid_Disc",
+"body": "J1_Cycloid_Disc",
+"volume": 22.088,
+"com": [
+1.2,
+-0.0,
+11.0
+],
+"k2": 571.0
+},
+{
+"top": "DeskArm_SA1_J1_Base_Turntable",
+"top_z": 0.0,
+"group": "J1 base",
+"part": "DeskArm_J1_Cycloid_Disc",
+"body": "J1_Cycloid_Disc",
+"volume": 22.088,
+"com": [
+-1.2,
+0.0,
+19.0
+],
+"k2": 571.0
+},
+{
+"top": "DeskArm_SA1_J1_Base_Turntable",
+"top_z": 0.0,
+"group": "J1 base",
 "part": "DeskArm_J1_Base_Housing",
 "body": "J1_Base_Housing",
-"volume": 534.052,
+"volume": 533.978,
 "com": [
 -0.0,
 0.35,
-36.39
+36.38
 ],
-"k2": 2522.6
+"k2": 2522.9
 },
 {
 "top": "DeskArm_SA1_J1_Base_Turntable",
@@ -284,13 +284,13 @@
 "group": "",
 "part": "DA_L_StandLeft",
 "body": "Left stand",
-"volume": 170.427,
+"volume": 232.515,
 "com": [
--79.14,
-0.12,
-142.17
+-79.69,
+0.14,
+150.72
 ],
-"k2": 4683.3
+"k2": 4605.6
 },
 {
 "top": "DA_L_TowerRight",
@@ -298,13 +298,13 @@
 "group": "",
 "part": "DA_L_TowerRight",
 "body": "Right tower",
-"volume": 93.725,
+"volume": 93.79,
 "com": [
-65.88,
+65.86,
 -0.0,
-138.6
+138.56
 ],
-"k2": 2726.9
+"k2": 2727.0
 },
 {
 "top": "DA_L_CBPulley",
@@ -326,13 +326,13 @@
 "group": "",
 "part": "DA_L_Link2",
 "body": "Link 2",
-"volume": 142.616,
+"volume": 149.702,
 "com": [
--32.73,
-2.08,
-232.23
+-32.93,
+1.98,
+233.03
 ],
-"k2": 2423.8
+"k2": 2422.3
 },
 {
 "top": "DA_L_Link3",
@@ -340,13 +340,13 @@
 "group": "",
 "part": "DA_L_Link3",
 "body": "Link 3",
-"volume": 131.594,
+"volume": 164.951,
 "com": [
--50.55,
-0.05,
-335.5
+-55.28,
+0.08,
+338.65
 ],
-"k2": 2050.7
+"k2": 2106.2
 },
 {
 "top": "DA_L_Forearm",
@@ -354,13 +354,13 @@
 "group": "",
 "part": "DA_L_Forearm",
 "body": "Forearm",
-"volume": 100.127,
+"volume": 105.343,
 "com": [
--34.13,
-0.06,
-416.88
+-31.5,
+0.07,
+418.6
 ],
-"k2": 1436.0
+"k2": 1524.8
 },
 {
 "top": "DA_L_Link5",
@@ -368,13 +368,13 @@
 "group": "",
 "part": "DA_L_Link5",
 "body": "Link 5",
-"volume": 145.824,
+"volume": 195.262,
 "com": [
--23.83,
--0.0,
-503.7
+-33.7,
+0.02,
+511.84
 ],
-"k2": 2303.7
+"k2": 2508.6
 },
 {
 "top": "DA_L_Link6",
@@ -382,13 +382,13 @@
 "group": "",
 "part": "DA_L_Link6",
 "body": "Link 6",
-"volume": 77.899,
+"volume": 87.748,
 "com": [
--24.02,
-0.05,
-597.01
+-22.91,
+0.04,
+600.79
 ],
-"k2": 1105.4
+"k2": 1191.4
 },
 {
 "top": "DA_T_Receiver",
@@ -396,13 +396,13 @@
 "group": "",
 "part": "DA_T_Receiver",
 "body": "Receiver",
-"volume": 15.472,
+"volume": 19.501,
 "com": [
-0.0,
-0.09,
-653.57
+-0.0,
+0.08,
+653.75
 ],
-"k2": 234.7
+"k2": 314.9
 },
 {
 "top": "DA_T_ToolPlate",
@@ -410,13 +410,13 @@
 "group": "",
 "part": "DA_T_ToolPlate",
 "body": "Tool plate",
-"volume": 13.237,
+"volume": 16.433,
 "com": [
-0.0,
-0.0,
-663.08
+-0.0,
+-0.0,
+663.06
 ],
-"k2": 227.6
+"k2": 314.2
 },
 {
 "top": "DA_G_Body",
@@ -424,13 +424,27 @@
 "group": "",
 "part": "DA_G_Body",
 "body": "Gripper body",
-"volume": 51.901,
+"volume": 53.738,
 "com": [
 0.0,
--1.28,
-682.9
+-1.23,
+683.26
 ],
-"k2": 657.8
+"k2": 641.0
+},
+{
+"top": "DA_G_Body",
+"top_z": 0.0,
+"group": "",
+"part": "DA_G_Body",
+"body": "N20 retaining strap",
+"volume": 0.331,
+"com": [
+-0.0,
+-0.0,
+667.97
+],
+"k2": 40.3
 },
 {
 "top": "DA_G_Fingers",
@@ -536,13 +550,13 @@
 "group": "",
 "part": "DA_P_Gripper",
 "body": "N20 gearmotor + encoder",
-"volume": 4.08,
+"volume": 3.78,
 "com": [
 0.0,
 0.0,
-684.0
+684.75
 ],
-"k2": 77.8
+"k2": 68.7
 },
 {
 "top": "DA_P_Gripper",
@@ -550,39 +564,25 @@
 "group": "",
 "part": "DA_P_Gripper",
 "body": "M3 lead screw (steel)",
-"volume": 0.212,
+"volume": 0.216,
 "com": [
 -0.0,
 0.0,
-716.0
+715.75
 ],
-"k2": 50.7
+"k2": 52.4
 },
 {
 "top": "DA_P_Gripper",
 "top_z": 0.0,
 "group": "",
 "part": "DA_P_Gripper",
-"body": "Spacer (printed)",
-"volume": 0.035,
-"com": [
-0.0,
-0.0,
-702.5
-],
-"k2": 9.9
-},
-{
-"top": "DA_P_Gripper",
-"top_z": 0.0,
-"group": "",
-"part": "DA_P_Gripper",
-"body": "Jam nut (steel)",
+"body": "Jam nut 1 (steel)",
 "volume": 0.059,
 "com": [
 0.0,
 0.0,
-702.5
+702.3
 ],
 "k2": 4.4
 },
@@ -591,14 +591,14 @@
 "top_z": 0.0,
 "group": "",
 "part": "DA_P_Gripper",
-"body": "693ZZ (steel)",
-"volume": 0.173,
+"body": "F3-8M axial thrust bearing (steel)",
+"volume": 0.151,
 "com": [
 0.0,
 -0.0,
-706.0
+705.25
 ],
-"k2": 7.0
+"k2": 6.8
 },
 {
 "top": "DA_P_Gripper",
@@ -610,7 +610,7 @@
 "com": [
 0.0,
 0.0,
-709.2
+710.6
 ],
 "k2": 4.4
 },
@@ -732,13 +732,13 @@
 "group": "C2 fixed",
 "part": "DA_C2_Cover",
 "body": "Cover",
-"volume": 99.362,
+"volume": 99.307,
 "com": [
 -129.38,
 -0.0,
 209.0
 ],
-"k2": 1200.8
+"k2": 1201.4
 },
 {
 "top": "DA_SA_C2",
@@ -746,13 +746,13 @@
 "group": "C2 fixed",
 "part": "DA_C2_Housing",
 "body": "Housing",
-"volume": 395.638,
+"volume": 395.564,
 "com": [
--87.92,
+-87.93,
 0.01,
 209.26
 ],
-"k2": 1832.5
+"k2": 1832.7
 },
 {
 "top": "DA_SA_C2",
@@ -774,13 +774,13 @@
 "group": "C2 fixed",
 "part": "DA_C2_Shaft",
 "body": "Input shaft",
-"volume": 10.837,
+"volume": 8.717,
 "com": [
--130.6,
+-129.29,
 0.0,
-209.02
+209.03
 ],
-"k2": 333.7
+"k2": 317.3
 },
 {
 "top": "DA_SA_C2",
@@ -788,11 +788,11 @@
 "group": "C2 fixed",
 "part": "DA_C2_Pulley40",
 "body": "Pulley 40T",
-"volume": 17.374,
+"volume": 17.355,
 "com": [
--166.34,
--0.0,
-209.06
+-166.33,
+0.0,
+209.07
 ],
 "k2": 158.2
 },
@@ -816,13 +816,13 @@
 "group": "C2 fixed",
 "part": "DA_C2_Disc",
 "body": "Disc",
-"volume": 39.268,
+"volume": 39.25,
 "com": [
 -119.0,
 -1.6,
 209.01
 ],
-"k2": 845.5
+"k2": 845.9
 },
 {
 "top": "DA_SA_C2",
@@ -830,13 +830,13 @@
 "group": "C2 fixed",
 "part": "DA_C2_Discb",
 "body": "Disc",
-"volume": 39.3,
+"volume": 39.282,
 "com": [
 -111.0,
 1.6,
 209.0
 ],
-"k2": 845.8
+"k2": 846.1
 },
 {
 "top": "DA_SA_C2",
@@ -928,13 +928,13 @@
 "group": "C2 fixed",
 "part": "DA_C2_Enccap",
 "body": "Encoder cap",
-"volume": 11.606,
+"volume": 11.602,
 "com": [
 -177.68,
 -0.0,
 211.33
 ],
-"k2": 380.0
+"k2": 380.1
 },
 {
 "top": "DA_SA_C2",
@@ -942,13 +942,13 @@
 "group": "C2 out",
 "part": "DA_C2_Carrier",
 "body": "Carrier",
-"volume": 44.498,
+"volume": 44.474,
 "com": [
 -100.14,
 -0.0,
 209.0
 ],
-"k2": 504.3
+"k2": 507.1
 },
 {
 "top": "DA_SA_C2",
@@ -956,13 +956,13 @@
 "group": "C2 out",
 "part": "DA_C2_Flange",
 "body": "Output flange",
-"volume": 124.936,
+"volume": 125.1,
 "com": [
--64.85,
+-64.87,
 0.03,
 209.02
 ],
-"k2": 939.2
+"k2": 939.3
 },
 {
 "top": "DA_SA_C2",
@@ -1026,13 +1026,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Cover",
 "body": "Cover",
-"volume": 54.566,
+"volume": 54.527,
 "com": [
 -0.0,
 0.0,
-246.84
+246.85
 ],
-"k2": 686.9
+"k2": 687.3
 },
 {
 "top": "DA_SA_C34",
@@ -1040,13 +1040,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Housing",
 "body": "Housing",
-"volume": 151.42,
+"volume": 151.509,
 "com": [
-0.01,
+-0.01,
 0.49,
-281.69
+281.67
 ],
-"k2": 1200.0
+"k2": 1200.8
 },
 {
 "top": "DA_SA_C34",
@@ -1082,10 +1082,10 @@
 "group": "C34 fixed",
 "part": "DA_C34_Pulley40",
 "body": "Pulley 40T",
-"volume": 13.121,
+"volume": 13.102,
 "com": [
--0.0,
-0.08,
+0.0,
+0.1,
 220.17
 ],
 "k2": 150.3
@@ -1138,13 +1138,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Disc",
 "body": "Disc",
-"volume": 16.645,
+"volume": 16.627,
 "com": [
 -1.1,
 0.0,
 257.0
 ],
-"k2": 471.7
+"k2": 472.0
 },
 {
 "top": "DA_SA_C34",
@@ -1152,13 +1152,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Discb",
 "body": "Disc",
-"volume": 16.667,
+"volume": 16.65,
 "com": [
 1.08,
 -0.02,
 265.0
 ],
-"k2": 471.5
+"k2": 471.8
 },
 {
 "top": "DA_SA_C34",
@@ -1250,13 +1250,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Enccap",
 "body": "Encoder cap",
-"volume": 11.194,
+"volume": 11.19,
 "com": [
 -0.0,
 2.04,
-210.61
+210.62
 ],
-"k2": 363.2
+"k2": 363.3
 },
 {
 "top": "DA_SA_C34",
@@ -1264,13 +1264,13 @@
 "group": "C34 out",
 "part": "DA_C34_Carrier",
 "body": "Carrier",
-"volume": 27.439,
+"volume": 27.415,
 "com": [
 -0.0,
 -0.0,
 276.06
 ],
-"k2": 357.6
+"k2": 357.8
 },
 {
 "top": "DA_SA_C34",
@@ -1278,11 +1278,11 @@
 "group": "C34 out",
 "part": "DA_C34_Flange",
 "body": "Output flange",
-"volume": 79.337,
+"volume": 79.468,
 "com": [
 0.03,
 0.02,
-305.31
+305.3
 ],
 "k2": 543.7
 },
@@ -1348,13 +1348,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Cover",
 "body": "Cover",
-"volume": 54.566,
+"volume": 54.527,
 "com": [
--122.66,
+-122.65,
 0.0,
 399.0
 ],
-"k2": 686.9
+"k2": 687.3
 },
 {
 "top": "DA_SA_C34",
@@ -1362,13 +1362,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Housing",
 "body": "Housing",
-"volume": 151.42,
+"volume": 151.509,
 "com": [
--87.81,
--0.01,
+-87.83,
+0.01,
 398.51
 ],
-"k2": 1200.0
+"k2": 1200.8
 },
 {
 "top": "DA_SA_C34",
@@ -1404,11 +1404,11 @@
 "group": "C34 fixed",
 "part": "DA_C34_Pulley40",
 "body": "Pulley 40T",
-"volume": 13.121,
+"volume": 13.102,
 "com": [
 -149.33,
-0.0,
-398.92
+-0.0,
+398.9
 ],
 "k2": 150.3
 },
@@ -1460,13 +1460,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Disc",
 "body": "Disc",
-"volume": 16.645,
+"volume": 16.627,
 "com": [
 -112.5,
 1.1,
 399.0
 ],
-"k2": 471.7
+"k2": 472.0
 },
 {
 "top": "DA_SA_C34",
@@ -1474,13 +1474,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Discb",
 "body": "Disc",
-"volume": 16.667,
+"volume": 16.65,
 "com": [
 -104.5,
 -1.08,
 399.02
 ],
-"k2": 471.5
+"k2": 471.8
 },
 {
 "top": "DA_SA_C34",
@@ -1572,13 +1572,13 @@
 "group": "C34 fixed",
 "part": "DA_C34_Enccap",
 "body": "Encoder cap",
-"volume": 11.194,
+"volume": 11.19,
 "com": [
--158.89,
+-158.88,
 0.0,
 396.96
 ],
-"k2": 363.2
+"k2": 363.3
 },
 {
 "top": "DA_SA_C34",
@@ -1586,13 +1586,13 @@
 "group": "C34 out",
 "part": "DA_C34_Carrier",
 "body": "Carrier",
-"volume": 27.439,
+"volume": 27.415,
 "com": [
 -93.44,
 0.0,
 399.0
 ],
-"k2": 357.6
+"k2": 357.8
 },
 {
 "top": "DA_SA_C34",
@@ -1600,9 +1600,9 @@
 "group": "C34 out",
 "part": "DA_C34_Flange",
 "body": "Output flange",
-"volume": 79.337,
+"volume": 79.468,
 "com": [
--64.19,
+-64.2,
 -0.03,
 398.98
 ],
@@ -1668,15 +1668,29 @@
 "top": "DA_SA_P56",
 "top_z": 390.0,
 "group": "P56 fixed",
-"part": "DA_P56_Base",
-"body": "Base",
-"volume": 18.482,
+"part": "DA_P56_Plate",
+"body": "Motor plate (Al 3 mm)",
+"volume": 10.814,
 "com": [
 0.0,
 0.0,
-392.53
+391.5
 ],
-"k2": 460.2
+"k2": 473.8
+},
+{
+"top": "DA_SA_P56",
+"top_z": 390.0,
+"group": "P56 fixed",
+"part": "DA_P56_Base",
+"body": "Base spacer",
+"volume": 7.539,
+"com": [
+0.0,
+0.0,
+394.0
+],
+"k2": 448.4
 },
 {
 "top": "DA_SA_P56",
@@ -1684,13 +1698,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Housing",
 "body": "Housing",
-"volume": 152.321,
+"volume": 152.632,
 "com": [
 -0.01,
 -0.01,
-431.3
+431.22
 ],
-"k2": 894.8
+"k2": 896.4
 },
 {
 "top": "DA_SA_P56",
@@ -1712,13 +1726,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Carrier1",
 "body": "Carrier 1 + sun 2",
-"volume": 9.711,
+"volume": 14.324,
 "com": [
 0.0,
 0.0,
-414.27
+409.13
 ],
-"k2": 170.8
+"k2": 224.7
 },
 {
 "top": "DA_SA_P56",
@@ -1740,27 +1754,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Planet1",
 "body": "Planet 1 (19T)",
-"volume": 2.456,
+"volume": 1.89,
 "com": [
 16.5,
 -0.0,
-402.0
+403.75
 ],
-"k2": 45.7
-},
-{
-"top": "DA_SA_P56",
-"top_z": 390.0,
-"group": "P56 fixed",
-"part": "DA_P56_Planet2",
-"body": "Planet 2 (19T)",
-"volume": 3.801,
-"com": [
-16.5,
--0.0,
-423.0
-],
-"k2": 54.3
+"k2": 43.6
 },
 {
 "top": "DA_SA_P56",
@@ -1768,27 +1768,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Planet1",
 "body": "Planet 1 (19T)",
-"volume": 2.456,
+"volume": 1.89,
 "com": [
 -8.25,
 14.29,
-402.0
+403.75
 ],
-"k2": 45.7
-},
-{
-"top": "DA_SA_P56",
-"top_z": 390.0,
-"group": "P56 fixed",
-"part": "DA_P56_Planet2",
-"body": "Planet 2 (19T)",
-"volume": 3.801,
-"com": [
--8.25,
-14.29,
-423.0
-],
-"k2": 54.3
+"k2": 43.6
 },
 {
 "top": "DA_SA_P56",
@@ -1796,27 +1782,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Planet1",
 "body": "Planet 1 (19T)",
-"volume": 2.456,
+"volume": 1.89,
 "com": [
 -8.25,
 -14.29,
-402.0
+403.75
 ],
-"k2": 45.7
-},
-{
-"top": "DA_SA_P56",
-"top_z": 390.0,
-"group": "P56 fixed",
-"part": "DA_P56_Planet2",
-"body": "Planet 2 (19T)",
-"volume": 3.801,
-"com": [
--8.25,
--14.29,
-423.0
-],
-"k2": 54.3
+"k2": 43.6
 },
 {
 "top": "DA_SA_P56",
@@ -1880,13 +1852,13 @@
 "group": "P56 out",
 "part": "DA_P56_Carrier2",
 "body": "Carrier 2 (output)",
-"volume": 21.387,
+"volume": 26.496,
 "com": [
 0.0,
-0.0,
-442.57
+-0.0,
+437.84
 ],
-"k2": 171.4
+"k2": 247.4
 },
 {
 "top": "DA_SA_P56",
@@ -1894,27 +1866,83 @@
 "group": "P56 out",
 "part": "DA_P56_Flange",
 "body": "Output flange",
-"volume": 19.068,
+"volume": 19.126,
 "com": [
--0.12,
+-0.11,
 -0.07,
 462.76
 ],
-"k2": 339.0
+"k2": 339.4
+},
+{
+"top": "DA_SA_P56",
+"top_z": 390.0,
+"group": "P56 out",
+"part": "DA_P56_Planet2",
+"body": "Planet 2 (19T)",
+"volume": 3.122,
+"com": [
+16.5,
+-0.0,
+424.5
+],
+"k2": 49.5
+},
+{
+"top": "DA_SA_P56",
+"top_z": 390.0,
+"group": "P56 out",
+"part": "DA_P56_Planet2",
+"body": "Planet 2 (19T)",
+"volume": 3.122,
+"com": [
+-8.25,
+14.29,
+424.5
+],
+"k2": 49.5
+},
+{
+"top": "DA_SA_P56",
+"top_z": 390.0,
+"group": "P56 out",
+"part": "DA_P56_Planet2",
+"body": "Planet 2 (19T)",
+"volume": 3.122,
+"com": [
+-8.25,
+-14.29,
+424.5
+],
+"k2": 49.5
+},
+{
+"top": "DA_SA_P56",
+"top_z": 579.0,
+"group": "P56 fixed",
+"part": "DA_P56_Plate",
+"body": "Motor plate (Al 3 mm)",
+"volume": 10.814,
+"com": [
+-116.5,
+0.0,
+579.0
+],
+"k2": 473.8
 },
 {
 "top": "DA_SA_P56",
 "top_z": 579.0,
 "group": "P56 fixed",
 "part": "DA_P56_Base",
-"body": "Base",
-"volume": 18.482,
+"body": "Base spacer",
+"volume": 7.539,
 "com": [
--115.47,
+-114.0,
 0.0,
 579.0
 ],
-"k2": 460.2
+"k2": 448.4
 },
 {
 "top": "DA_SA_P56",
@@ -1922,13 +1950,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Housing",
 "body": "Housing",
-"volume": 152.321,
+"volume": 152.632,
 "com": [
--76.7,
+-76.78,
 -0.01,
 578.99
 ],
-"k2": 894.8
+"k2": 896.4
 },
 {
 "top": "DA_SA_P56",
@@ -1950,13 +1978,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Carrier1",
 "body": "Carrier 1 + sun 2",
-"volume": 9.711,
+"volume": 14.324,
 "com": [
--93.73,
+-98.87,
 0.0,
 579.0
 ],
-"k2": 170.8
+"k2": 224.7
 },
 {
 "top": "DA_SA_P56",
@@ -1978,27 +2006,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Planet1",
 "body": "Planet 1 (19T)",
-"volume": 2.456,
+"volume": 1.89,
 "com": [
--106.0,
+-104.25,
 16.5,
 579.0
 ],
-"k2": 45.7
-},
-{
-"top": "DA_SA_P56",
-"top_z": 579.0,
-"group": "P56 fixed",
-"part": "DA_P56_Planet2",
-"body": "Planet 2 (19T)",
-"volume": 3.801,
-"com": [
--85.0,
-16.5,
-579.0
-],
-"k2": 54.3
+"k2": 43.6
 },
 {
 "top": "DA_SA_P56",
@@ -2006,27 +2020,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Planet1",
 "body": "Planet 1 (19T)",
-"volume": 2.456,
+"volume": 1.89,
 "com": [
--106.0,
+-104.25,
 -8.25,
 593.29
 ],
-"k2": 45.7
-},
-{
-"top": "DA_SA_P56",
-"top_z": 579.0,
-"group": "P56 fixed",
-"part": "DA_P56_Planet2",
-"body": "Planet 2 (19T)",
-"volume": 3.801,
-"com": [
--85.0,
--8.25,
-593.29
-],
-"k2": 54.3
+"k2": 43.6
 },
 {
 "top": "DA_SA_P56",
@@ -2034,27 +2034,13 @@
 "group": "P56 fixed",
 "part": "DA_P56_Planet1",
 "body": "Planet 1 (19T)",
-"volume": 2.456,
+"volume": 1.89,
 "com": [
--106.0,
+-104.25,
 -8.25,
 564.71
 ],
-"k2": 45.7
-},
-{
-"top": "DA_SA_P56",
-"top_z": 579.0,
-"group": "P56 fixed",
-"part": "DA_P56_Planet2",
-"body": "Planet 2 (19T)",
-"volume": 3.801,
-"com": [
--85.0,
--8.25,
-564.71
-],
-"k2": 54.3
+"k2": 43.6
 },
 {
 "top": "DA_SA_P56",
@@ -2118,13 +2104,13 @@
 "group": "P56 out",
 "part": "DA_P56_Carrier2",
 "body": "Carrier 2 (output)",
-"volume": 21.387,
+"volume": 26.496,
 "com": [
--65.43,
+-70.16,
 0.0,
 579.0
 ],
-"k2": 171.4
+"k2": 247.4
 },
 {
 "top": "DA_SA_P56",
@@ -2132,27 +2118,83 @@
 "group": "P56 out",
 "part": "DA_P56_Flange",
 "body": "Output flange",
-"volume": 19.068,
+"volume": 19.126,
 "com": [
 -45.24,
--0.12,
+-0.11,
 578.93
 ],
-"k2": 339.0
+"k2": 339.4
+},
+{
+"top": "DA_SA_P56",
+"top_z": 579.0,
+"group": "P56 out",
+"part": "DA_P56_Planet2",
+"body": "Planet 2 (19T)",
+"volume": 3.122,
+"com": [
+-83.5,
+16.5,
+579.0
+],
+"k2": 49.5
+},
+{
+"top": "DA_SA_P56",
+"top_z": 579.0,
+"group": "P56 out",
+"part": "DA_P56_Planet2",
+"body": "Planet 2 (19T)",
+"volume": 3.122,
+"com": [
+-83.5,
+-8.25,
+593.29
+],
+"k2": 49.5
+},
+{
+"top": "DA_SA_P56",
+"top_z": 579.0,
+"group": "P56 out",
+"part": "DA_P56_Planet2",
+"body": "Planet 2 (19T)",
+"volume": 3.122,
+"com": [
+-83.5,
+-8.25,
+564.71
+],
+"k2": 49.5
+},
+{
+"top": "DA_SA_P7",
+"top_z": 598.0,
+"group": "P7 fixed",
+"part": "DA_P7_Plate",
+"body": "Motor plate (Al 3 mm)",
+"volume": 6.043,
+"com": [
+59.48,
+0.0,
+607.5
+],
+"k2": 316.3
 },
 {
 "top": "DA_SA_P7",
 "top_z": 598.0,
 "group": "P7 fixed",
 "part": "DA_P7_Base",
-"body": "Base",
-"volume": 40.723,
+"body": "Base (print in ASA, D39)",
+"volume": 41.214,
 "com": [
-27.52,
+27.91,
 0.0,
-601.97
+602.01
 ],
-"k2": 922.4
+"k2": 919.6
 },
 {
 "top": "DA_SA_P7",
@@ -2160,13 +2202,13 @@
 "group": "P7 fixed",
 "part": "DA_P7_Housing",
 "body": "Housing",
-"volume": 65.74,
+"volume": 65.267,
 "com": [
--0.49,
+-0.5,
 0.0,
-624.19
+624.27
 ],
-"k2": 599.6
+"k2": 600.6
 },
 {
 "top": "DA_SA_P7",
@@ -2174,13 +2216,13 @@
 "group": "P7 fixed",
 "part": "DA_P7_Sunshaft",
 "body": "Sun shaft (24T)",
-"volume": 4.501,
+"volume": 5.357,
 "com": [
--0.03,
--0.0,
-605.83
+-0.07,
+0.0,
+604.03
 ],
-"k2": 96.4
+"k2": 98.9
 },
 {
 "top": "DA_SA_P7",
@@ -2188,13 +2230,13 @@
 "group": "P7 fixed",
 "part": "DA_P7_Pulley80",
 "body": "Pulley 80T",
-"volume": 16.39,
+"volume": 15.739,
 "com": [
-0.01,
+-0.16,
 -0.0,
-592.56
+592.54
 ],
-"k2": 249.9
+"k2": 255.8
 },
 {
 "top": "DA_SA_P7",
@@ -2215,42 +2257,42 @@
 "top_z": 598.0,
 "group": "P7 fixed",
 "part": "DA_P7_Planet",
-"body": "Planet (12T)",
-"volume": 0.942,
+"body": "Planet (12T, x=+0.30)",
+"volume": 1.052,
 "com": [
 -0.0,
 -18.0,
 611.25
 ],
-"k2": 18.5
+"k2": 19.5
 },
 {
 "top": "DA_SA_P7",
 "top_z": 598.0,
 "group": "P7 fixed",
 "part": "DA_P7_Planet",
-"body": "Planet (12T)",
-"volume": 0.942,
+"body": "Planet (12T, x=+0.30)",
+"volume": 1.052,
 "com": [
 15.59,
 9.0,
 611.25
 ],
-"k2": 18.5
+"k2": 19.5
 },
 {
 "top": "DA_SA_P7",
 "top_z": 598.0,
 "group": "P7 fixed",
 "part": "DA_P7_Planet",
-"body": "Planet (12T)",
-"volume": 0.942,
+"body": "Planet (12T, x=+0.30)",
+"volume": 1.052,
 "com": [
 -15.59,
 9.0,
 611.25
 ],
-"k2": 18.5
+"k2": 19.5
 },
 {
 "top": "DA_SA_P7",
@@ -2262,7 +2304,7 @@
 "com": [
 58.45,
 0.0,
-616.0
+619.0
 ],
 "k2": 221.0
 },
@@ -2276,7 +2318,7 @@
 "com": [
 58.45,
 0.0,
-634.0
+637.0
 ],
 "k2": 213.0
 },
@@ -2290,7 +2332,7 @@
 "com": [
 58.45,
 -0.0,
-605.0
+608.0
 ],
 "k2": 40.6
 },
@@ -2304,7 +2346,7 @@
 "com": [
 58.35,
 0.0,
-595.07
+598.07
 ],
 "k2": 20.2
 },
@@ -2384,13 +2426,13 @@
 "group": "P7 out",
 "part": "DA_P7_Carrier",
 "body": "Carrier",
-"volume": 15.031,
+"volume": 15.077,
 "com": [
+0.0,
 -0.0,
--0.0,
-625.68
+625.71
 ],
-"k2": 156.7
+"k2": 156.6
 },
 {
 "top": "DA_SA_P7",
@@ -2398,13 +2440,13 @@
 "group": "P7 out",
 "part": "DA_P7_Flange",
 "body": "Tool flange",
-"volume": 20.117,
+"volume": 20.347,
 "com": [
 -0.12,
-0.07,
-644.69
+0.08,
+644.7
 ],
-"k2": 331.5
+"k2": 329.4
 },
 {
 "top": "DA_SA_P7",
@@ -2509,28 +2551,28 @@
 "top_z": 0.0,
 "group": "",
 "part": "DA_B_Spaces",
-"body": "Board A (base controller)",
-"volume": 96.0,
+"body": "Board A (power & E-stop)",
+"volume": 144.0,
 "com": [
 20.0,
 218.0,
-10.0
+15.0
 ],
-"k2": 577.8
+"k2": 605.6
 },
 {
 "top": "DA_B_Spaces",
 "top_z": 0.0,
 "group": "",
 "part": "DA_B_Spaces",
-"body": "Board B (power)",
-"volume": 31.5,
+"body": "Board B (base controller)",
+"volume": 37.8,
 "com": [
 15.0,
 165.0,
-7.5
+9.0
 ],
-"k2": 334.7
+"k2": 340.2
 },
 {
 "top": "DA_B_Spaces",

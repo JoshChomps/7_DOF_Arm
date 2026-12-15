@@ -24,10 +24,10 @@ BRG = {"6810": 0.052, "6806": 0.022, "6804": 0.018, "6802": 0.008, "623": 0.0016
 # per module, in its own frame (z mm on the axis): (kg, z, side) with side "fixed" or "out"
 HW = {
     "C2": [(2 * BRG["6802"], -10, "fixed"), (2 * BRG["6804"], 16, "fixed"), (2 * BRG["6810"], 45, "fixed"),
-           (PIN(6, 30, 25), 18, "fixed"), (PIN(6, 25, 8), 21, "out"), (0.04, 20, "fixed")],
+           (PIN(6, 30, 25), 18, "fixed"), (PIN(6, 25, 8), 21, "out"), (0.016, 10, "fixed"), (0.04, 20, "fixed")],
     "C34": [(2 * BRG["6802"], -6, "fixed"), (2 * BRG["6804"], 16, "fixed"), (2 * BRG["6810"], 42, "fixed"),
             (PIN(5, 25, 25), 15, "fixed"), (PIN(5, 25, 8), 21, "out"), (0.03, 20, "fixed")],
-    "P56": [(2 * BRG["6806"], 55, "fixed"), (12 * BRG["623"] + PIN(3, 16, 3) + PIN(3, 24, 3), 30, "fixed"),
+    "P56": [(2 * BRG["6806"], 55, "fixed"), (12 * BRG["623"] + PIN(3, 16, 3) + PIN(3, 22, 3), 30, "fixed"),
             (0.02, 30, "fixed")],
     "P7": [(2 * BRG["6806"], 30, "fixed"), (BRG["6804"], 4, "fixed"), (PIN(3, 12, 3), 15, "fixed"),
            (0.015, 20, "fixed")],
@@ -148,7 +148,7 @@ NAMES = {"J2 motor + driver": "J2 motor (NEMA23 76 mm LKD57HS76-2804-14) + SERVO
          "DA_L_Link2": "link 2", "DA_L_Link3": "link 3", "DA_L_Forearm": "forearm link", "DA_L_Link5": "link 5",
          "DA_L_Link6": "link 6", "DA_T_Receiver": "tool changer, robot side", "DA_T_ToolPlate": "tool changer, tool side",
          "DA_G_Body": "gripper body (base, sleeve, lugs, board wall)", "DA_G_Fingers": "gripper fingers (3)", "DA_G_Pads": "gripper TPU pads (3)",
-         "DA_G_Carrier": "gripper carrier", "DA_P_Gripper": "gripper N20, lead screw, 693ZZ, pins, tool board"}
+         "DA_G_Carrier": "gripper carrier", "DA_P_Gripper": "gripper N20, lead screw, F3-8M, pins, tool board"}
 ORDER = ["base", "J1", "J2", "J3", "J4", "J5", "J6", "J7"]
 
 

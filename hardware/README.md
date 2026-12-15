@@ -1,6 +1,6 @@
 # Custom PCBs: boards A and B (order 1) and C (order 1 or 2), rev A drafts
 
-Schematics only, A and B drawn on 14 Oct 2026 and C on 15 Oct with **Kairo** (Josh's KiCad schematic MCP, `<path-to>\Kairo`, M1.9).
+Schematics only, A and B drawn on 14 Oct 2026 and C on 15 Oct with **Kairo** (Josh's KiCad schematic MCP, `D:\Coding_Projects\Kairo`, M1.9).
 **Nothing here is laid out, ordered, built or powered.** Layout and routing are Josh's, in KiCad, with board outlines
 from the Fusion base-board layout. The plan behind the boards is [docs/10](../docs/10_drivers_and_custom_pcbs.md)
 §3-4 and [docs/04](../docs/04_electronics_control.md).
@@ -16,7 +16,7 @@ from the Fusion base-board layout. The plan behind the boards is [docs/10](../do
 
 Kairo's working copies stay in `D:\KiCad\projects\deskarm\` (its only allowed root). **These repo copies are the
 master from now on**: edit here in KiCad. Kairo can still read and ERC-check them if they are copied back under
-`D:\KiCad`, or if `<path-to>\7_DOF_Arm\hardware` is added to Kairo's `--allowed-root`.
+`D:\KiCad`, or if `D:\Coding_Projects\.6_DOF_Arm\hardware` is added to Kairo's `--allowed-root`.
 
 ## Board A: power and E-stop
 
@@ -26,15 +26,20 @@ PSU 24 V ─XT30 J1─► Q1‖Q2 (P-FET reverse-polarity, AOD4185 ×2) ─► +
                                                                          ├─ F2 1 A ─► J2 E-stop NC loop ─► COIL_FEED ─► J3 contactor coil ─► Q3 / R5 0 Ω ─► GND
                                                                          └─ J4 pin 1 ─► external contactor ─► J4 pin 2 ─► 2 mΩ shunt (INA226) ─► MOTOR_RAIL
 MOTOR_RAIL ─┬─ TVS D5, 1000 µF, red LED
-            └─ F3..F6 blade fuses ─► J5 (J1+J2), J6 (J3+J4), J7 (J5-J7), J8 (aux/tool), XT30 female
+            └─ F3..F6 blade fuses ─► J5 (J1+J2, 10 A), J6 (arm trunk daisy-chain J3-J7, 10 A), J7 (spare), J8 (aux/tool/Board C, 3 A), XT30 female
 ```
 
+- **Power distribution vs single arm harness (reconciled):** Board A splits 24 V at the base so no single XT30 carries
+  full PSU current (>10 A): `J5` feeds stationary/base `J1+J2` (~6 A peak), `J6` feeds the single 4-wire moving arm
+  trunk (`J3–J7` daisy-chain, ~6–7 A peak, 18 AWG 24 V + GND + 24 AWG CAN twisted pair via XT30(2+2)), `J7` is spare,
+  and `J8` feeds Board C / aux / tool power.
 - **E-stop (D32, option A chosen 14 Oct):** the mushroom button's NC main contact sits in series with a 24 V
   contactor coil, so pressing it (or cutting the wire) drops the contactor and the motor rail. The motor current never
   passes a PCB relay. The button's **auxiliary** NC contact goes to board B's J4 so the firmware reports it (as now).
-- **Software motor enable:** Q3 (DMN6075S) is in series with the coil, driven by `MOTOR_EN` from board B (GPIO14),
-  100 kΩ pull-down. **R5 (0 Ω) bypasses it and is fitted**, so rev A works with today's firmware, which does not drive
-  GPIO14. Remove R5 only after the firmware drives the pin.
+- **Software motor enable:** Q3 (**AO3422**, 55 V, 2.1 A, logic-level rated at $V_{GS} = 2.5\text{ V}$, $R_{DS(on)} \le 150\text{ m}\Omega$,
+  replacing DMN6075S which lacked a guaranteed 3.3 V gate spec) is in series with the coil, driven by `MOTOR_EN` from
+  board B (GPIO14), 100 kΩ pull-down. **R5 (0 Ω) bypasses it and is fitted**, so rev A works with today's firmware,
+  which does not drive GPIO14. Remove R5 only after the firmware drives the pin.
 - **5 V:** boards only (board B, the INA226 rail via board B, the 5 V aux header), sized for 2 A; the Raspberry Pi
   keeps its own USB-C supply (chosen 14 Oct by Josh). The buck is TI's own 5 V design example
   (SLVSF00 Figure 32: 16.9 k / 4.7 nF / 47 pF compensation, 53.6 k / 10.2 k divider, 442 k / 90.9 k UVLO, B560C),
@@ -141,7 +146,7 @@ frame the base controller already sends for the bench MT6701; [firmware README](
 The host does the coarse + fine sum; board C only reports the raw angle.
 
 ```
-24 V tap ─J1─► D1 SS16 (reverse polarity) ─► VIN_C ─┬─ D2 SMAJ36A, C8 4.7 µF 100 V, C9 100 nF
+24 V tap ─J1─► D1 SS16 (reverse polarity) ─► VIN_C ─┬─ D2 SMAJ36CA, C8 4.7 µF 100 V, C9 100 nF
                                                     └─ U5 LMR16006YQ5 (fixed 5 V, 2.1 MHz) ─ L1 10 µH ─► +5V ─ D5 SS14 ─┐
 USB-C J4 (flashing) ─ U2 USBLC6 ─ VBUS ─ D4 SS14 ────────────────────────────────────────────────────────────────────┴─► +5VD ─► U4 AP2112K-3.3 ─► +3V3
 +3V3 ─► U1 ESP32-C3-WROOM-02, U6 MT6701CT (SOIC-8, on board), U3 SN65HVD230 (120 Ω on JP1, left open: mid-bus)
@@ -169,9 +174,9 @@ Choices made in the draft (all open to Josh; see the list below):
   (Figure 14: 100 nF boot, Schottky catch diode, 100 k on SHDN) except **L1 = 10 µH**: Kairo's `calc buck_inductor`
   gives **9.645 µH minimum** at 28.8 V in (the PSU's top trim), 1785 kHz (the datasheet's lowest frequency) and
   0.24 A ripple (40 % of 0.6 A; TI says 30-40 %). TI's 6.8 µH example is for a 16 V maximum input.
-- **SMAJ36A** after the diode: its 36 V stand-off is above the PSU's 28.8 V trim and 33.6 V over-voltage ceiling.
-  Its clamping voltage was not read (Littelfuse refused the download), so whether it keeps a surge under U5's 65 V is
-  unverified.
+- **SMAJ36CA** (bidirectional TVS, replacing unidirectional SMAJ36A which had a non-polarized symbol and polarity
+  reversal risk) after the diode: 36 V stand-off is above the PSU's 28.8 V trim and 33.6 V over-voltage ceiling, and
+  max clamping voltage $V_C = 58.1\text{ V}$ @ 6.9 A stays safely under U5's 65 V absolute max.
 - **SSI timing:** DO changes on CLK's rising edge and is sampled after the falling edge (datasheet v1.9 p.26), which
   is what `main.cpp`'s bit-bang read already does.
 

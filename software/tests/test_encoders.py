@@ -140,3 +140,22 @@ def test_bench_sweep_and_fit_recover_the_sensor():
     assert cal.sign == 1 and cal.stiffness is None
     th = np.radians(np.linspace(-110, 110, 23))
     assert np.max(np.abs(np.degrees(cal.error(th) - INL[2](th)))) < 0.02
+
+
+def test_full_arm_sweep_trims_bounds_clear_of_desk_and_keepout():
+    """S4: sweep() on the full 7-DOF arm must trim J2 away from the desk and PSU keep-out box."""
+    from deskarm.collision import self_collisions
+    from deskarm.ik import workspace_violations
+
+    bus, t, clock = rig(ARM.home)
+    sleep = lambda s: t.__setitem__(0, t[0] + s)  # noqa: E731
+    be = CanBackend(ARM, bus, ARM.home, encoders=calibrations())
+    be.enable()
+    log = sweep(be, 1, speed_deg_s=30, clock=clock, sleep=sleep)
+    assert log["motor"]
+    for ang in log["motor"]:
+        q = ARM.home.copy()
+        q[1] = ang
+        assert not workspace_violations(ARM, q) and not self_collisions(ARM, q)
+    # At home (J4=60, J6=60), J2=+115 hits the desk, so upper bound must be trimmed strictly inside limits
+    assert max(log["motor"]) < np.radians(90)

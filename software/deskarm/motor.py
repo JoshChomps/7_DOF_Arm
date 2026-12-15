@@ -33,11 +33,14 @@ SQRT2 = float(np.sqrt(2.0))
 
 
 def stepper_torque(speed, hold_torque: float, rated_current: float, resistance: float,
-                   inductance: float, voltage: float = 24.0, pole_pairs: int = 50) -> np.ndarray:
+                   inductance: float, voltage: float = 24.0, pole_pairs: int = 50,
+                   field_weakening: bool = True) -> np.ndarray:
     """Torque envelope (N*m, motor shaft) at motor ``speed`` (rad/s, scalar or array).
 
     ``resistance`` (ohm) and ``inductance`` (H) are per phase, ``rated_current`` is the datasheet
     current per phase (A). With ``inductance <= 0`` the curve is flat at the holding torque.
+    ``field_weakening=True`` (default) maximizes torque over all ``i_d <= 0`` (ideal phase advance);
+    ``field_weakening=False`` holds ``i_d = 0`` (standard quadrature-only FOC).
     """
     w = np.abs(np.atleast_1d(np.asarray(speed, dtype=float)))
     if hold_torque <= 0 or rated_current <= 0:
@@ -49,7 +52,7 @@ def stepper_torque(speed, hold_torque: float, rated_current: float, resistance: 
     X = (pole_pairs * w * inductance)[:, None]
     E = (kt * w)[:, None]
     R = resistance
-    i_d = -i_max * np.linspace(0.0, 1.0, 201)[None, :]
+    i_d = -i_max * np.linspace(0.0, 1.0, 201)[None, :] if field_weakening else np.zeros((1, 1))
     # voltage limit, a quadratic in i_q:  (X^2 + R^2) i_q^2 + 2 R E i_q + C <= 0
     A = X**2 + R**2
     C = (R * i_d) ** 2 + (X * i_d + E) ** 2 - voltage**2
@@ -63,9 +66,11 @@ def stepper_torque(speed, hold_torque: float, rated_current: float, resistance: 
 
 
 def corner_speed(hold_torque: float, rated_current: float, resistance: float, inductance: float,
-                 voltage: float = 24.0, pole_pairs: int = 50, fraction: float = 0.95) -> float:
+                 voltage: float = 24.0, pole_pairs: int = 50, fraction: float = 0.95,
+                 field_weakening: bool = True) -> float:
     """Motor speed (rad/s) at which the envelope drops below ``fraction`` of the holding torque."""
     w = np.linspace(0.0, 400.0, 4001)
-    t = stepper_torque(w, hold_torque, rated_current, resistance, inductance, voltage, pole_pairs)
+    t = stepper_torque(w, hold_torque, rated_current, resistance, inductance, voltage, pole_pairs,
+                       field_weakening=field_weakening)
     below = np.flatnonzero(t < fraction * hold_torque)
     return float(w[below[0]]) if below.size else float(w[-1])

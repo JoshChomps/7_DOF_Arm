@@ -37,9 +37,10 @@ def wrap(x):
 class Calibration:
     sign: int                           # +1 if the reading grows with the joint angle
     c: list[float]                      # c0, a1, b1, a2, b2, ... (rad)
-    lost_motion: float = 0.0            # rad: gap between the two sweep directions (backlash when unloaded)
+    lost_motion: float = 0.0            # rad: gap between sweep directions (backlash when unloaded; friction 2*tau_f/k under unidirectional load)
     stiffness: float | None = None      # N*m/rad, when the sweep had two different loads
     rms: float = 0.0                    # rad: what the fit leaves (transmission error, noise)
+    flank_backlash: float | None = None # rad: backlash step at torque zero-crossings when fitted with flank_step=True
 
     def error(self, theta):
         """c(theta): what the reading has on top of the joint angle (rad)."""
@@ -56,11 +57,16 @@ class Calibration:
         return theta
 
 
-def fit(motor, turn, direction, torque=None, harmonics: int = 3) -> Calibration:
+def fit(motor, turn, direction, torque=None, harmonics: int = 3, flank_step: bool = False) -> Calibration:
     """Calibration from slow sweeps. Per sample: ``motor`` = motor-implied joint angle (rad), ``turn`` = raw
     reading (turns), ``direction`` = +1/-1 the way the joint was moving, ``torque`` = the gearbox torque
     (N*m, holding: gravity minus spring), or None if it doesn't change. A torque that is only a function of
     the angle looks like the first harmonic: sweep at two poses with different loads. docs/14 §18.
+
+    Note: under a unidirectional gravity load, gear teeth stay on one flank in both sweep directions, so
+    ``lost_motion`` reflects friction elastic hysteresis (2 tau_f / k) rather than free backlash. Pass
+    ``flank_step=True`` when the sweep crosses torque = 0 under gravity to fit a separate ``-b/2 * sign(tau)``
+    flank-switch term (``Calibration.flank_backlash``) so the step does not leak into the INL harmonics.
     """
     m, x = np.asarray(motor, float), 2 * np.pi * np.asarray(turn, float)
     d = np.asarray(direction, float)
@@ -70,9 +76,13 @@ def fit(motor, turn, direction, torque=None, harmonics: int = 3) -> Calibration:
     y = c0 + wrap(sign * x - m - c0)                                  # = c(theta) - (h/2) d - tau / k
     cols = [np.ones_like(m)] + [f(k * m) for k in range(1, harmonics + 1) for f in (np.cos, np.sin)]
     cols.append(-d)
-    loaded = torque is not None and np.ptp(np.asarray(torque, float)) > 1e-6
+    tau = None if torque is None else np.asarray(torque, float)
+    loaded = tau is not None and np.ptp(tau) > 1e-6
     if loaded:
-        cols.append(-np.asarray(torque, float))
+        cols.append(-tau)
+    use_flank = bool(flank_step and loaded and np.any(tau > 1e-6) and np.any(tau < -1e-6))
+    if use_flank:
+        cols.append(-np.sign(tau))
     A = np.column_stack(cols)
     sv = np.linalg.svd(A / np.linalg.norm(A, axis=0), compute_uv=False)
     if sv[-1] < 1e-3 * sv[0]:
@@ -80,9 +90,20 @@ def fit(motor, turn, direction, torque=None, harmonics: int = 3) -> Calibration:
                          "ways, at two poses with different loads (or pass torque=None)")
     p, *_ = np.linalg.lstsq(A, y, rcond=None)
     n = 1 + 2 * harmonics
+    # One refinement pass evaluating c(theta) at the estimated link angle rather than the motor angle:
+    # eliminates the ~0.01 deg harmonic-shift bias when springless wind-up reaches 1.5-3 deg.
+    if loaded:
+        theta_est = m - p[n] * d - p[n + 1] * tau
+        if use_flank:
+            theta_est = theta_est - p[n + 2] * np.sign(tau)
+        cols_r = [np.ones_like(theta_est)] + [f(k * theta_est) for k in range(1, harmonics + 1) for f in (np.cos, np.sin)]
+        cols_r.extend(cols[n:])
+        A = np.column_stack(cols_r)
+        p, *_ = np.linalg.lstsq(A, y, rcond=None)
     return Calibration(sign, p[:n].tolist(), lost_motion=float(2 * p[n]),
                        stiffness=float(1 / p[n + 1]) if loaded and p[n + 1] > 0 else None,
-                       rms=float(np.sqrt(np.mean((y - A @ p) ** 2))))
+                       rms=float(np.sqrt(np.mean((y - A @ p) ** 2))),
+                       flank_backlash=float(2 * p[n + 2]) if use_flank else None)
 
 
 def gearbox_torque(arm, q, j: int, payload_kg: float = 0.0) -> float:
@@ -92,15 +113,45 @@ def gearbox_torque(arm, q, j: int, payload_kg: float = 0.0) -> float:
     return float(arm.gravity_torque(q, payload_kg)[j] - spring_torque(arm, q)[j])
 
 
+def _safe_sweep_bounds(arm, q0: np.ndarray, j: int, lo: float, hi: float, step_deg: float = 1.0) -> tuple[float, float]:
+    """Trim [lo, hi] to the largest contiguous collision- and desk-free interval containing q0[j]."""
+    from .collision import self_collisions
+    from .ik import workspace_violations
+
+    def ok(angle: float) -> bool:
+        q = q0.copy()
+        q[j] = angle
+        return not workspace_violations(arm, q) and not self_collisions(arm, q)
+
+    cur = float(np.clip(q0[j], lo, hi))
+    if not ok(cur):
+        raise RuntimeError(f"cannot sweep {arm.joints[j].name}: starting pose is already in desk/self-collision")
+    step = np.radians(step_deg)
+    safe_hi = cur
+    while safe_hi + step <= hi + 1e-9 and ok(min(safe_hi + step, hi)):
+        safe_hi = min(safe_hi + step, hi)
+    safe_lo = cur
+    while safe_lo - step >= lo - 1e-9 and ok(max(safe_lo - step, lo)):
+        safe_lo = max(safe_lo - step, lo)
+    if safe_hi - safe_lo < np.radians(10.0):
+        raise RuntimeError(f"cannot sweep {arm.joints[j].name}: collision-free span is too small "
+                           f"({np.degrees(safe_lo):.1f}..{np.degrees(safe_hi):.1f} deg)")
+    return safe_lo, safe_hi
+
+
 def sweep(backend, j: int, speed_deg_s: float = 5.0, margin_deg: float = 5.0, dt: float = 0.02,
-          payload_kg: float = 0.0, clock=time.monotonic, sleep=time.sleep) -> dict:
+          payload_kg: float = 0.0, clock=time.monotonic, sleep=time.sleep,
+          check_collisions: bool = True) -> dict:
     """Drive joint ``j`` to its lower limit, up to the upper and back (``margin_deg`` inside both) and log
     every new good output reading: {"motor", "turn", "direction", "torque"} as lists, ready for ``fit``.
-    The other joints hold where they are. Slowly: the reading and the motor poll are not taken at the
-    same instant, and that lag looks like lost motion (5 ms at 5°/s = 0.025° each way).
+    The other joints hold where they are. On a multi-joint arm with ``check_collisions=True`` (default),
+    the sweep bounds are trimmed to avoid desk, keep-out and self-collisions. Slowly: the reading and the
+    motor poll are not taken at the same instant, and that lag looks like lost motion (5 ms at 5°/s = 0.025°).
     """
     jt = backend.arm.joints[j]
     lo, hi = jt.lower + np.radians(margin_deg), jt.upper - np.radians(margin_deg)
+    if check_collisions and backend.arm.n > 1:
+        lo, hi = _safe_sweep_bounds(backend.arm, backend.read_motor(), j, lo, hi)
     log = {"motor": [], "turn": [], "direction": [], "torque": []}
     v = np.radians(speed_deg_s)
     for goal, record in ((lo, False), (hi, True), (lo, True)):

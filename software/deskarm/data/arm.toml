@@ -81,8 +81,7 @@ pole_pairs = 50       # 1.8 deg hybrid stepper
 joint = "J2"
 anchor_height = 0.07      # a: pulley 70 mm above the J2 axis, on the right tower (J1 turntable)
 attach_distance = 0.098   # b: cable lug 98 mm along link 2
-stiffness = 1499          # N/m (zero-length). Set 0 to simulate without it. D41: not fitted yet;
-                          # set 0 the day the arm runs without the spring
+stiffness = 0             # N/m (zero-length). D41: spring deferred, so 0 matches the built arm (set 1499 if fitted)
 free_length = 0.0
 
 [home]
@@ -392,6 +391,7 @@ ratio = 25
 efficiency = 0.7
 gear_stiffness = 400      # N*m/rad at the output (placeholder: measure on the bench)
 backlash_deg = 0.5
+gravity_free = true       # vertical yaw axis: cannot sag when unpowered (startup.start_angles)
 
 [[joints]]
 name = "J2"
@@ -513,3 +513,4 @@ ratio = 15
 efficiency = 0.72
 gear_stiffness = 60       # N*m/rad, guess: smaller than the 243 N*m/rad COMPAct planetary (measure!)
 backlash_deg = 0.6
+gravity_free = true       # tool roll axis: negligible gravity sag when unpowered (startup.start_angles)

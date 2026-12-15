@@ -164,7 +164,7 @@
   },
   "Q3": {
    "lib_id": "Transistor_FET:DMN6075S",
-   "value": "DMN6075S",
+   "value": "AO3422",
    "footprint": "Package_TO_SOT_SMD:SOT-23"
   },
   "R3": {

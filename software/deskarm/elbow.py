@@ -56,19 +56,27 @@ def plan_arm_angle(arm: ArmModel, q_start: np.ndarray, poses: list[np.ndarray], 
     psi0 = 0.0 if np.isnan(psi0) else psi0
     grid = wrap_angle(psi0 + np.radians(np.arange(-180.0, 180.0, psi_step_deg)))   # holding psi is always a node
 
-    # nodes: stage 0 is the start; later stages one per grid psi with a solution in the start's branch
+    # nodes: stage 0 is the start; later stages one per grid psi with a solution tracked from the previous stage's
+    # branch (passing a fixed q_start fails on >90 deg moves when another branch is closer to q_start)
     Q, P = [q_start[None, :]], [np.array([psi0])]
+    prev_by_psi: dict[int, np.ndarray] = {}
+    prev_default = q_start
     for k in idx[1:]:
-        qs, ps = [], []
-        for psi in grid:
-            sols = analytic_ik_7dof(arm, poses[k], float(psi), q_start, verify=False)
+        qs, ps, cur_by_psi = [], [], {}
+        for g_idx, psi in enumerate(grid):
+            q_ref = prev_by_psi.get(g_idx, prev_default)
+            sols = analytic_ik_7dof(arm, poses[k], float(psi), q_ref, verify=False)
             if sols:
                 qs.append(sols[0])
                 ps.append(psi)
+                cur_by_psi[g_idx] = sols[0]
         if not qs:
             return None
         Q.append(np.array(qs))
         P.append(np.array(ps))
+        prev_by_psi = cur_by_psi
+        # keep the stage reference closest to the previous centre for any newly opened psi bin
+        prev_default = min(qs, key=lambda s: float(np.sum((s - prev_default) ** 2)))
 
     def limit_cost(q):
         d = np.minimum(q - arm.lower, arm.upper - q)

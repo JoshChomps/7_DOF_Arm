@@ -188,11 +188,12 @@ def time_optimal(arm: ArmModel, path_qs: np.ndarray, *, speed_scale: float = 1.0
     def limits_for(x):
         """Torque limits at the joint speeds of profile x (limits never above the standstill ones).
 
-        Grid point i governs the cell up to i+1, where the joint is already faster, so use the
-        faster end: a motor near its corner speed loses torque within one cell.
+        Grid point i governs the cell up to i+1, where the joint may be faster, so take the larger
+        true joint speed across the two ends of each cell: max(|q'(s_i)| sdot_i, |q'(s_{i+1})| sdot_{i+1}).
         """
-        xc = np.maximum(x, np.append(x[1:], x[-1]))
-        v = np.abs(qs) * np.sqrt(np.maximum(xc, 0.0))[:, None]
+        sd = np.sqrt(np.maximum(x, 0.0))[:, None]
+        v_pt = np.abs(qs) * sd
+        v = np.maximum(v_pt, np.vstack([v_pt[1:], v_pt[-1:]]))
         return np.minimum(limits_at(v) * torque_margin, lim0)
 
     tau_lim = None if dyn is None else lim0

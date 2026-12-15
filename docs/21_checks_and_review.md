@@ -60,8 +60,8 @@ What the arm loses without it:
 **Decision (D41):**
 - Build without the spring.
 - Leave the tower and pulley off. They exist only for the spring. The lug on link 2 can stay; it does nothing alone.
-- **Set `[counterbalance] stiffness = 0` in `arm.toml` the day the arm runs without it.** The software otherwise
-  expects the help. It stays at 1499 for now so the docs and tests describe the planned arm.
+- **`[counterbalance] stiffness = 0` is now set in `arm.toml`** so the physics sim, `DualLoop`, `ContactGuard`, and
+  `CanBackend` springless wind-up compensation match the actual springless build.
 - Options for later:
   - two springs in parallel along the turntable;
   - a 2:1 cable purchase (half the travel, twice the force);
@@ -86,7 +86,7 @@ and the 3-prong gripper; the first count is in brackets):
 | M3 screw, no insert | 26 (19) | +6 encoder-cap posts (nuts on the motor plate); +1 is the gripper's lead screw in the carrier, not a screw. Plus 24 M3 × 6 motor screws |
 | M4 insert + screw | 46 | |
 | M4 screw, no insert | 14 | with nuts |
-| M5 insert + screw | 4 | J7 flange |
+| M5 insert + screw | 4 (3 from 12 Nov, [25](25_qa_review.md); `cad_bom.py` then gives M3 insert 78, M4 insert 45; the hole probe 124 axes, 11 without a partner: the old 5 and the six pogo pins, whose pads are now slots) | J7 flange |
 | pin Ø5 | 100 | 76 ring pins Ø5 × 25 (J1 26, J3/J4 50); 16 output pins Ø5 × 25; ~8 dowels |
 | pin Ø6 | 48 (42) | 25 ring pins Ø6 × 30 (J2); 16 output pins Ø6 × 25 (J2, J1); +6 are the three encoder rods, counted at both ends |
 | pin Ø3 | 27 (15) | planets: 6 × 16 and 6 × 24 (J5/J6), 3 × 12 (J7). The gripper's 6 pins (Ø3 × 12) show up as 12 items, because the patterned holes split along each pin |
@@ -203,28 +203,31 @@ is taken, worst over 3000 random poses, times 1.5. It is applied as bending at t
 is 15 MPa for printed PETG across layers (about half its in-layer strength). This is beam theory, with no stress
 concentration and no FEA.
 
-**Expect:** every link at 15 MPa or less.
+**Expect:** every link (including `stand left` across the NEMA23 motor window) at 15 MPa or less after the ribbed
+C-channel stiffening pass (`tools/fusion_arm_links.py`, `tools/link_strength.py`):
 
-| Member | Stress (MPa) |
-|---|---|
-| link 2 side plate | 11.8 |
-| link 3 arm plate | 11.8 |
-| link 3 U-collar | 10.6 |
-| forearm side plate | 6.7 |
-| link 5 arm | 8.6 |
-| link 5 collar | 9.4 |
-| link 6 side plate | 3.9 |
+| Member | Section (mm) | Stress (MPa) | Worst-pose droop contrib. (mm) |
+|---|---|---|---|
+| stand left (window) | 116×12 + 2×10×21 | 4.8 | 2.23 |
+| link 2 side plate | 120×10 + 2×8×14 | 6.6 | 3.13 |
+| link 3 arm (root) | 60×12 (12 mm bolt transition) | 12.1 | 3.15 |
+| link 3 arm (ribbed) | 60×12 + 2×7×15 | 7.6 | 1.87 |
+| link 3 U-collar | 124×10 + 2×8×14 | 6.0 | 3.20 |
+| forearm side plate | 88×10 + 2×6.5×14 | 5.2 | 0.95 |
+| link 5 arm | 64×10 + 2×7×14 | 3.5 | 0.67 |
+| link 5 collar | 92×10 + 2×7×12 | 3.2 | 1.03 |
+| link 6 side plate | 64×8 + 2×6×8 | 3.7 | 0.52 |
 
-Two members were changed because of this check:
-- **Link 2 side plate** widened ±50 → ±60 mm (was 15.5 MPa).
-- **Link 3 arm plate** thickened 8 → 12 mm outside the J3 flange's bolt circle (was 27.7 MPa). Inside the bolt
-  circle the plate stays 8 mm, so the elbow still clears ±120°.
+Key changes in the ribbed C-channel pass:
+- **Left stand** thickened 8 → 12 mm with two full-height 10 × 21 mm edge flanges bridging the NEMA23 motor window (was
+  ~29 MPa unscreened, now 4.8 MPa and ~38× stiffer).
+- **Links 2, 3, Forearm, 5, 6** converted from flat plates to ribbed C-channels clearing all adjacent housings, motors,
+  and bolt counterbores; `tools/link_strength.py` now also screens static elastic TCP droop ($E = 2.0\text{ GPa}$).
 
 Not screened:
 - the counterbalance lug and tower (§1: fail as drawn);
 - screw pull-out from inserts;
-- the gearbox internals;
-- stiffness and deflection.
+- the gearbox internals (P56 carriers upgraded to double-sided pin cages and C2 shaft cored for Ø12×1 steel tube separately).
 
 ## 7. Simulator numbers (MuJoCo)
 
@@ -266,7 +269,7 @@ CXX="zig c++" sh firmware/base_controller/test/host/run.sh
 ```
 
 **Expect:**
-- **pytest:** 189 passed, 3 skipped (~140 s; ~30 s of it is the budget's pose search).
+- **pytest:** 214 passed, 3 skipped (~3-4 min; the budget and link-strength pose searches take most of it).
 - **Firmware:** slcan and mt6701 host tests pass; `main.cpp` and `joint_encoder` compile.
 
 ## 10. Not modelled yet (design work, not review)
@@ -343,14 +346,15 @@ Superseded on 20 Oct (night): the first drawing was a 2-finger parallel gripper.
 so it was redrawn. Builders: `gripper_*` in `tools/fusion_arm_links.py`.
 
 **Parts:**
-- `DA_G_Body`: base disc Ø76 on the tool plate (all six M3 inserts), the motor sleeve, three finger lugs, and the
-  tool-board wall.
+- `DA_G_Body`: base disc Ø76 on the tool plate (all six M3 inserts), an 18 × 16 mm motor sleeve with open ±x wrench
+  windows for Jam nut 1, a flush bottom N20 retaining strap (2× M2 CSK screws, traps the Ø12 mm N20 over the tool
+  plate's Ø15 bore), three finger lugs, and the tool-board wall.
 - `DA_G_Fingers`: three fingers in one file.
 - `DA_G_Carrier`: a hub with three forks, on the drive nut.
 - `DA_P_Gripper` (bought), with the tool board drawn as a space:
   - an N20 gearmotor with encoder and an M3 lead-screw shaft;
-  - a 693ZZ bearing and a printed spacer;
-  - three M3 nuts (two lock the screw to the bearing, one drives the carrier);
+  - an **F3-8M axial thrust bearing** (3 × 8 × 3.5 mm, >500 N axial rating; replaces the radial 693ZZ and thin-wall spacer);
+  - three M3 nuts (Jam nut 1 accessible via the ±x wrench window, Jam nut 2 above the 2.4 mm PETG thrust lip, one drives the carrier);
   - six Ø3 × 12 pins (three pivots, three carrier pins);
   - the tool board's space.
 
@@ -360,8 +364,9 @@ so it was redrawn. Builders: `gripper_*` in `tools/fusion_arm_links.py`.
 - **Drive:** each finger's inner tail has a slot, and a pin in one of the carrier's forks rides in it, 14 mm inside
   the pivot. The N20 turns the lead screw, which moves the carrier along the axis. Carrier down closes the fingers;
   the forks also keep the carrier from turning.
-- **Bearing:** the 693ZZ sits in the sleeve top, locked to the screw by two nuts. The grip load pushes the carrier
-  up, and the sleeve's lip takes it. So the N20's gearbox carries no thrust.
+- **Bearing:** the F3-8M axial thrust bearing sits in the sleeve top (z 703.5..707.0), locked to the screw by Jam nut 1
+  (tightened through the ±x wrench window) and Jam nut 2 (above the 2.4 mm PETG lip, clearing the closed carrier by
+  0.4 mm). The grip load pulls the screw up into the F3-8M and the 2.4 mm lip, keeping thrust off the N20 gearbox.
 
 **Numbers:**
 - **Aperture** (between the pads, 21 Oct): 6-80 mm, drawn at 40. The carrier travels 11.3 mm between closed and
@@ -395,12 +400,14 @@ software/.venv/Scripts/python.exe tools/fusion_run.py gripcheck      # tool plat
 **Not done:**
 - **Fin Ray tips** (docs/06 §2): the pads are flat TPU for now.
 - **The tool board's PCB:** this is the space only. It isn't one of Kairo boards A-C yet.
-- **Thrust and grip force:** the 693ZZ's thrust and the grip force are computed, not measured.
+- **Thrust and grip force:** the F3-8M's thrust and the grip force are computed, not measured.
 
 ## 13. Cable routing
 
-There is one harness: the 4-wire bus, daisy-chained base → J2 driver → … → J7 driver. It carries 24 V + GND in
-18 AWG and CAN in a twisted pair. Boards C sit on the bus at J2-J4. Every hall switch, encoder and driver is on its
+Board A's fused outputs split cleanly at the base (`hardware/README.md`): `J5` (10 A) feeds base-mounted J1 + J2,
+`J6` (10 A) feeds the single 4-wire moving trunk daisy-chained J3 → … → J7 + tool, `J7` is spare, and `J8` (3 A) feeds
+aux/Board C. Each moving harness segment carries 24 V + GND in 18 AWG and 1 Mbps CAN in a twisted pair. Boards C sit on
+the bus at J2-J4 (100 Hz updates). Every hall switch, encoder and driver is on its
 joint's fixed side, so **every joint carries only the bus**, except J7: the gripper's six wires pass through its
 hollow sun, on the slip ring once that's seated.
 
@@ -455,8 +462,8 @@ x, y = `arm.toml` (y, −x), so the back strip is CAD y +130 to +250.
 | Box | CAD x (mm) | CAD y (mm) | Height (mm) |
 |---|---|---|---|
 | PSU, LRS-350-24 (215 × 115 × 30) | −245 to −30 | 133 to 248 | 30 |
-| Board A, base controller (80 × 60) | −20 to 60 | 188 to 248 | 20 |
-| Board B, power (70 × 30) | −20 to 50 | 150 to 180 | 15 |
+| Board A, power & E-stop (80 × 60) | −20 to 60 | 188 to 248 | 30 |
+| Board B, base controller (70 × 30) | −20 to 50 | 150 to 180 | 18 |
 | Raspberry Pi 4 (86 × 57) | 70 to 156 | 191 to 248 | 25 |
 | CANable (60 × 20) | 70 to 130 | 160 to 180 | 12 |
 | E-stop box (70 × 70) | 180 to 250 | −250 to −180 | 80 |

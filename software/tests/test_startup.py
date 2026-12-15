@@ -107,3 +107,16 @@ def test_home_refuses_a_joint_without_a_hall():
     arm, backend, clock = rig(true_j1_deg=0.0)
     with pytest.raises(ValueError):
         startup.home(backend, 1, clock=clock, sleep=clock.sleep)
+
+
+def test_d42_halls_on_gravity_joints_do_not_trust_saved_angles():
+    """S3: D42 puts hall switches on all 7 joints, but saved angles may only be trusted on gravity-free J1/J7."""
+    cfg = load_config()
+    for j in cfg["joints"]:
+        j.update(hall_deg=0.0, hall_width_deg=10.0)
+    arm = arm_from_config(cfg)
+    saved = {"q_deg": [15, 25, 35, 45, 55, 65, 75]}
+    q, trusted = startup.start_angles(arm, saved)
+    assert trusted[0] and trusted[6]                           # J1, J7: gravity-free
+    assert not trusted[1:6].any()                              # J2-J6: carry gravity, never trusted from saved alone
+    assert np.allclose(q[1:6], arm.home[1:6])

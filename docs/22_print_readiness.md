@@ -108,7 +108,7 @@ means the 5th-percentile wall is under 2.4 mm, below the 6-wall (about 2.5 mm) d
 | DA_P56_Carrier1 | 48 × 48 × 23 | 9.7 | 10 / 0.7 | A1M | 1.53 / 1.19 | 0 mm | thin walls |
 | DA_P56_Carrier2 | 48 × 48 × 25.8 | 21.4 | 20 / 0.9 | A1M | 5.0 / 1.0 | 0 mm |  |
 | DA_P56_Flange | 64 × 64 × 7.5 | 19.1 | 18 / 0.8 | A1M | 3.31 / 1.0 | 0 mm |  |
-| DA_P56_Housing | 88 × 88 × 64 | 152.2 | 139 / 5.8 | A1M | 1.47 / 1.02 | 3963 mm | thin walls |
+| DA_P56_Housing | 88 × 88 × 64 | 152.4 | 139 / 5.8 | A1M | 1.58 / 1.02 | 3963 mm | thin walls (mostly the ring gear's teeth); 12 Nov: four Ø11 insert bosses, ~3.4 mm outside each M3 insert. g / h are from before them |
 | DA_P56_Planet1 | 20.9 × 21 × 12 | 2.5 | 3 / 0.3 | A1M | 1.32 / 1.17 | 0 mm | thin walls |
 | DA_P56_Planet2 | 20.9 × 21 × 18 | 3.8 | 5 / 0.5 | A1M | 1.24 / 1.17 | 0 mm | thin walls |
 | DA_P56_Spacer | 33 × 33 × 6 | 0.9 | 1 / 0.2 | A1M | 1.44 / 1.44 | 0 mm | thin walls |
@@ -164,7 +164,7 @@ pieces (v3, 19 §14.7) exported together where they touch: print them as two par
 
 | Area | Fits and makes sense | Printable | Rounded corners and engineering | Verdict |
 |---|---|---|---|---|
-| **J1 hub** (base, turntable, plate, carrier, disc, cam) | Mates (§1a) and swept with the arm (20 §5) | Base is 160 × 160 × 61 mm and ~530 cm³, the largest print: fits the A1 mini, roughly 400-450 g and 15-20 h by the slicer's 0.75-0.85 g/cm³ for housings (not sliced). Turntable walls ~1.9 mm in places | Base has 0.7 m of sharp edge; the rest are turned shapes. The cam is the most stressed small printed part (hand estimate ~13 MPa): decide on a metal core before it carries the arm | Print after the coupons. Slice it first |
+| **J1 hub** (base, turntable, plate, carrier, disc, cam) | Mates (§1a) and swept with the arm (20 §5) | Base is 160 × 160 × 61 mm and ~530 cm³, the largest print: fits the A1 mini, roughly 400-450 g and 15-20 h by the slicer's 0.75-0.85 g/cm³ for housings (not sliced). Turntable walls ~1.9 mm in places | Base has 0.7 m of sharp edge; the rest are turned shapes. The cam is the most stressed small printed part (hand estimate ~13 MPa, the project log §9 item 4): decide on a metal core before it carries the arm | Print after the coupons. Slice it first |
 | **C2, J2 cycloid** | Mates (§1a) | J2 housing 294 g, 10.3 h, failed auto-orient on the A1 mini and was sliced on the big-printer profile; it should fit the A1 mini laid flat. Check by hand | Housing outside has 0.3 m of sharp edge. Discs, carrier, covers are round. Pulley teeth ~1 mm thick, which is normal for HTD-3M | Print after C34 has worked |
 | **C34, J3/J4 cycloid** (×2) | Mates (§1a) | All A1 mini. Housing 139 g, 5.6 h | Housing has 1.1 m of sharp edge, the most of the gearbox housings after P56. Cover and spacer walls 1.9-2.8 mm | **The first module to print** (after coupons) |
 | **P56, J5/J6 planetary** (×2) | Mates (§1a: 28 ok) | All A1 mini. Gears are small (planets 21 mm) and print well at 0.2 mm only if the slicer's seam and elephant foot are controlled | Housing has the most sharp edge of any part (4.0 m) and walls down to ~1.5 mm. Gear teeth at module 1.0 run ~15 MPa at design torque, about printed PETG's fatigue level | Print after C34. Expect to reprint gears |
@@ -275,6 +275,11 @@ Link 3 (+67 mm²) and the forearm (+74 mm²) are a few inside fillets under ceil
 
 - **P56 housing:** got only the bed chamfer. Its walls are ~1.5 mm, under the 6 mm rule, so its 4 m of edge is
   still sharp. Thickening those walls (the thin-walls note in §3) comes first.
+  **12 Nov:** most of those "thin walls" turned out to be the ring gear's teeth. The real thin spot was the four
+  M3 base inserts (Ø4.2 at R31.8 in the Ø72 housing, ~2.1 mm outside each); four local Ø11 bosses (z 5-16) now
+  give ~3.4 mm, for +0.3 cm³ in the STL (152.1 → 152.4). Thickening the whole housing to Ø76 was rejected (~27 g
+  each at the wrist). Each boss sticks out 1.3 mm past the housing; printed base end down (z 5 on the bed, as
+  before), the bosses stand on the bed (+27 mm² of bottom face) and their tops face up, so no new overhang.
 - **Gripper carrier and fingers:** small, so many edges fall under the width rule.
 - **Volumes changed by 2% or less** (Link 2 145.4 → 142.8 cm³ is the largest share). The 25 Oct note said "under
   1%", which was wrong for Link 2 (1.8%), and the J1 base's 6% loss went unnoticed.

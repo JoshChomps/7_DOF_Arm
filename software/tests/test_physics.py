@@ -5,12 +5,14 @@ import pytest
 
 from deskarm import TrapezoidalTrajectory, load_arm
 from deskarm.counterbalance import reachable_poses, size_spring, spring_torque, worst_case_torque
+from deskarm.kinematics import Counterbalance
 
 pytest.importorskip("mujoco")
 from deskarm.physics import MujocoBackend, TorqueModel  # noqa: E402
 
-FULL = load_arm()                                       # with the J2 spring and gear compliance
+FULL = load_arm()                                       # matches D41 (stiffness = 0 in arm.toml) + gear compliance
 ARM = replace(FULL, counterbalance=None)                # no spring: the motors carry everything
+WITH_SPRING = replace(FULL, counterbalance=Counterbalance(1, 0.07, 0.098, 1499.0))   # optional J2 counterbalance
 STRETCHED = np.deg2rad([0, 90, 0, 0, 0, 0, 0])          # arm straight out horizontally
 
 
@@ -218,22 +220,22 @@ def test_rigid_and_compliant_agree_on_joint_count():
 
 # ---------------------------------------------------------------- counterbalance -----------
 def test_zero_length_spring_torque_is_k_a_b_sin():
-    cb = FULL.counterbalance
+    cb = WITH_SPRING.counterbalance
     for deg in (-90, -40, 0, 25, 90, 115):
-        q = np.zeros(FULL.n)
+        q = np.zeros(WITH_SPRING.n)
         q[1] = np.deg2rad(deg)
         expected = -cb.stiffness * cb.anchor_height * cb.attach_distance * np.sin(q[1])
-        assert spring_torque(FULL, q)[1] == pytest.approx(expected, abs=1e-9)
-        assert np.count_nonzero(spring_torque(FULL, q)) <= 1
+        assert spring_torque(WITH_SPRING, q)[1] == pytest.approx(expected, abs=1e-9)
+        assert np.count_nonzero(spring_torque(WITH_SPRING, q)) <= 1
 
 
 def test_spring_is_sized_for_the_worst_case_not_one_pose():
-    cb = FULL.counterbalance
-    r = size_spring(FULL, cb.anchor_height, cb.attach_distance, payload_kg=(0.0, 1.0))
-    assert r["k"] == pytest.approx(cb.stiffness, rel=0.01)      # arm.toml holds the sized value
+    cb = WITH_SPRING.counterbalance
+    r = size_spring(WITH_SPRING, cb.anchor_height, cb.attach_distance, payload_kg=(0.0, 1.0))
+    assert r["k"] == pytest.approx(cb.stiffness, rel=0.01)      # matches the sized CAD spring
     assert r["worst_with"] < r["worst_without"]
     # minimax on fresh poses: k beats both a softer and a stiffer spring ...
-    worst = worst_case_torque(FULL, reachable_poses(FULL, 300, seed=7), cb.anchor_height,
+    worst = worst_case_torque(WITH_SPRING, reachable_poses(WITH_SPRING, 300, seed=7), cb.anchor_height,
                               cb.attach_distance)
     assert worst(r["k"]) <= min(worst(0.7 * r["k"]), worst(1.3 * r["k"]))
     # ... including the "cancel the stretched arm with 0.5 kg" rate, which over-balances elsewhere
@@ -243,11 +245,11 @@ def test_spring_is_sized_for_the_worst_case_not_one_pose():
 
 def test_counterbalance_unloads_j2_in_the_physics_sim():
     loaded = MujocoBackend(ARM, q0=STRETCHED, payload_kg=0.5, compliant=False)
-    helped = MujocoBackend(FULL, q0=STRETCHED, payload_kg=0.5, compliant=False)
+    helped = MujocoBackend(WITH_SPRING, q0=STRETCHED, payload_kg=0.5, compliant=False)
     for be in (loaded, helped):
         be.enable()
         run(be, 1.0)
     # the sim's J2 motor torque is gravity minus spring, as the inverse-dynamics model predicts
-    expect = abs(TorqueModel(FULL, payload_kg=0.5).gravity(STRETCHED)[1]) / helped.limits[1]
+    expect = abs(TorqueModel(WITH_SPRING, payload_kg=0.5).gravity(STRETCHED)[1]) / helped.limits[1]
     assert helped.torque_utilization[1] == pytest.approx(expect, rel=0.05)
     assert helped.torque_utilization[1] < loaded.torque_utilization[1]
